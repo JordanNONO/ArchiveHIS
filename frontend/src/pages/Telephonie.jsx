@@ -1,13 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { avecParamsGlobaux, remplacementSilencieux } from '../utils/paramsUrl';
-import { LuSmartphone, LuSignal, LuAlertTriangle, LuRefreshCw, LuPlus, LuPencil, LuListChecks, LuSend, LuCornerUpLeft } from 'react-icons/lu';
-import { getTelephonie } from '../api/routes/telephonie';
+import { LuSmartphone, LuSignal, LuRefreshCw, LuPlus, LuPencil, LuListChecks, LuSend, LuCornerUpLeft, LuX } from 'react-icons/lu';
+import { getTelephonie, retablirAlerteTelephonie } from '../api/routes/telephonie';
 import { filtrerParRequete } from '../utils/recherche';
 import { usePermissions } from '../hooks/usePermissions';
 import { AppareilForm, LigneForm } from '../components/TelephonieForms';
-import { RemiseForm, ClotureDetentionForm, IncidentForm } from '../components/TelephonieActions';
+import { RemiseForm, ClotureDetentionForm, IncidentForm, MasquerAlerteForm } from '../components/TelephonieActions';
+import AlertesAFaire from '../components/AlertesAFaire';
+import { formaterDate, formaterEuros, nomDetenteur } from '../utils/telephonie';
 import TelephonieReprise from '../components/TelephonieReprise';
 
 /**
@@ -42,22 +45,6 @@ const NATURES_INCIDENT = {
     depassement_forfait: 'text-yellow-900 bg-yellow-100 dark:text-yellow-200 dark:bg-yellow-900/40',
     autre: 'text-muted-foreground bg-muted',
 };
-
-function formaterDate(v) {
-    return v ? new Date(v).toLocaleDateString('fr-FR') : '—';
-}
-
-function formaterEuros(v) {
-    if (v === null || v === undefined || v === '') return '—';
-    return `${Number(v).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
-}
-
-/** Le nom du détenteur, que la fiche du personnel existe encore ou non. */
-function nomDetenteur(detention) {
-    if (!detention) return null;
-    const p = detention.personnel;
-    return p ? `${p.nom} ${p.prenom}`.trim() : (detention.salarie_nom || '—');
-}
 
 function Tuile({ libelle, valeur, detail, alerte }) {
     return (
@@ -100,6 +87,9 @@ function Telephonie() {
     const { t } = useTranslation();
     const { hasPermission, isAdministrator } = usePermissions();
     const peutGerer = isAdministrator || hasPermission('gerer_telephonie');
+    // Le lien « Voir sa sortie » ouvre la Fluctuation RH : inutile de le proposer à qui n'y a pas accès.
+    const peutVoirSortie = isAdministrator || hasPermission('gerer_fluctuation_rh') || hasPermission('consulter_fluctuation_rh');
+    const navigate = useNavigate();
 
     const [searchParams, setSearchParams] = useSearchParams();
     const [onglet, setOnglet] = useState(() => (VUES.includes(searchParams.get('onglet')) ? searchParams.get('onglet') : 'apercu'));
@@ -109,12 +99,25 @@ function Telephonie() {
     const [erreur, setErreur] = useState(null);
     // { type: 'appareil' | 'ligne', objet } — objet absent en ajout.
     const [fenetre, setFenetre] = useState(null);
+    // Détention surlignée un instant après un clic sur une alerte, et échéance d'engagement dont on ne montre que les lignes.
+    const [detentionSurlignee, setDetentionSurlignee] = useState(null);
+    const [filtreEcheance, setFiltreEcheance] = useState(null);
 
     useEffect(() => {
         const params = {};
         if (onglet !== 'apercu') params.onglet = onglet;
         setSearchParams(avecParamsGlobaux(params), remplacementSilencieux());
     }, [onglet, setSearchParams]);
+
+    useEffect(() => {
+        if (onglet !== 'lignes') setFiltreEcheance(null);
+    }, [onglet]);
+
+    useEffect(() => {
+        if (!detentionSurlignee) return undefined;
+        const minuteur = setTimeout(() => setDetentionSurlignee(null), 3500);
+        return () => clearTimeout(minuteur);
+    }, [detentionSurlignee]);
 
     function charger() {
         setChargement(true);
@@ -171,16 +174,58 @@ function Telephonie() {
     ), [parc, recherche]);
 
     const lignes = useMemo(() => filtrerParRequete(
-        parc?.lignes || [],
+        (parc?.lignes || []).filter((l) => !filtreEcheance || String(l.engagement_jusquau || '').slice(0, 10) === filtreEcheance),
         (l) => [l.numero, l.operateur, l.forfait, nomDetenteur(l.detention_en_cours)],
         recherche,
-    ), [parc, recherche]);
+    ), [parc, recherche, filtreEcheance]);
 
     const incidents = useMemo(() => filtrerParRequete(
         parc?.incidents || [],
         (i) => [nomDetenteur(i), i.salarie_nom, i.appareil?.modele, i.ligne?.numero, i.observations],
         recherche,
     ), [parc, recherche]);
+
+    /** Défile jusqu'à la ligne « Qui détient quoi » de cette détention et la surligne un instant. */
+    function voirDetention(d) {
+        setOnglet('apercu');
+        setRecherche('');
+        setDetentionSurlignee(d.id);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            document.getElementById(`detention-${d.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }));
+    }
+
+    async function retablirAlerte(d) {
+        const res = await retablirAlerteTelephonie(d.id).catch(() => null);
+        if (res?.ok) {
+            toast.success(t('telephonie.alerteRetablie'));
+            charger();
+        } else {
+            toast.error(t('commun.erreurGenerique'));
+        }
+    }
+
+    // Le détail complet (appareil, ligne, décharge) vient du parc : les formulaires en ont besoin tel quel.
+    const detentionDuParc = (d) => (parc?.detentions || []).find((x) => x.id === d.id) || d;
+    const ligneDuParc = (l) => (parc?.lignes || []).find((x) => x.id === l.id) || l;
+
+    const actionsAlertes = {
+        voirDetention,
+        cloturer: (d) => setFenetre({ type: 'cloture', objet: detentionDuParc(d) }),
+        declarerPerdu: (d) => setFenetre({
+            type: 'incident',
+            preremplissage: {
+                personnel_id: d.personnel_id, salarie_nom: d.salarie_nom, appareil_id: d.appareil_id, ligne_id: d.ligne_id, nature: 'perte',
+            },
+        }),
+        voirSortie: (d) => navigate(`/fluctuation-rh?mois=${encodeURIComponent(d.sortie_mois)}&ligne=${encodeURIComponent(d.sortie_ligne_id)}`),
+        masquer: (d) => setFenetre({ type: 'masquer', objet: d }),
+        retablir: retablirAlerte,
+        attribuerLigne: (l) => setFenetre({ type: 'remise', lignePresele: ligneDuParc(l) }),
+        modifierLigne: (l) => setFenetre({ type: 'ligne', objet: ligneDuParc(l) }),
+        voirLigne: (l) => { setOnglet('lignes'); setRecherche(l.numero); },
+        voirEcheance: (e) => { setRecherche(''); setFiltreEcheance(e.echeance); setOnglet('lignes'); },
+    };
 
     if (chargement && !parc) {
         return <div className='p-8 text-sm text-muted-foreground'>{t('commun.chargement')}</div>;
@@ -312,67 +357,7 @@ function Telephonie() {
                             />
                         </div>
 
-                        <section className='overflow-hidden rounded-xl border border-border bg-card'>
-                            <div className='border-b border-border px-5 py-4'>
-                                <h2 className='flex items-center gap-2 text-sm font-semibold text-foreground'>
-                                    <LuAlertTriangle size={16} className={nbAlertes ? 'text-orange-600' : 'text-muted-foreground'} />
-                                    {t('telephonie.aFaire')}
-                                </h2>
-                            </div>
-                            {nbAlertes === 0 ? (
-                                <Vide message={t('telephonie.rienAFaire')} />
-                            ) : (
-                                <ul className='divide-y divide-border/60'>
-                                    {alertes.materiel_non_restitue.map((d) => (
-                                        <li key={`m${d.id}`} className='flex flex-wrap items-center gap-3 px-5 py-3.5'>
-                                            <span aria-hidden='true' className='h-2 w-2 shrink-0 rounded-full bg-red-600' />
-                                            <span className='min-w-[260px] flex-grow text-sm leading-relaxed text-foreground'>
-                                                <strong className='font-semibold'>{t('telephonie.alerteNonRestitue')}</strong>{' '}
-                                                <span className='text-muted-foreground'>
-                                                    {t('telephonie.alerteNonRestitueDetail', {
-                                                        nom: nomDetenteur(d),
-                                                        date: formaterDate(d.sorti_le),
-                                                        objet: d.appareil ? d.appareil.modele : d.ligne?.numero,
-                                                    })}
-                                                </span>
-                                            </span>
-                                        </li>
-                                    ))}
-                                    {alertes.lignes_facturees_inutilement.map((l) => (
-                                        <li key={`l${l.id}`} className='flex flex-wrap items-center gap-3 px-5 py-3.5'>
-                                            <span aria-hidden='true' className='h-2 w-2 shrink-0 rounded-full bg-orange-500' />
-                                            <span className='min-w-[260px] flex-grow text-sm leading-relaxed text-foreground'>
-                                                <strong className='font-semibold'>{t('telephonie.alerteLigneLibre')}</strong>{' '}
-                                                <span className='text-muted-foreground'>
-                                                    {t('telephonie.alerteLigneLibreDetail', {
-                                                        numero: l.numero,
-                                                        depuis: formaterDate(l.libre_depuis),
-                                                        cout: formaterEuros(l.cout_mensuel),
-                                                    })}
-                                                    {l.perdu_depuis_libre > 0 && ` ${t('telephonie.alerteDejaPerdu', { total: formaterEuros(l.perdu_depuis_libre) })}`}
-                                                </span>
-                                            </span>
-                                        </li>
-                                    ))}
-                                    {alertes.engagements_proches.map((e) => (
-                                        <li key={`e${e.echeance}`} className='flex flex-wrap items-center gap-3 px-5 py-3.5'>
-                                            <span aria-hidden='true' className='h-2 w-2 shrink-0 rounded-full bg-orange-500' />
-                                            <span className='min-w-[260px] flex-grow text-sm leading-relaxed text-foreground'>
-                                                <strong className='font-semibold'>{t('telephonie.alerteEngagement', { jours: e.jours_restants })}</strong>{' '}
-                                                <span className='text-muted-foreground'>
-                                                    {t('telephonie.alerteEngagementDetail', {
-                                                        nombre: e.nombre,
-                                                        operateur: e.operateur,
-                                                        date: formaterDate(e.echeance),
-                                                        cout: formaterEuros(e.cout_mensuel_total),
-                                                    })}
-                                                </span>
-                                            </span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-                        </section>
+                        <AlertesAFaire alertes={alertes} nbAlertes={nbAlertes} peutGerer={peutGerer} peutVoirSortie={peutVoirSortie} actions={actionsAlertes} />
 
                         <section className='overflow-hidden rounded-xl border border-border bg-card'>
                             <div className='border-b border-border px-5 py-4'>
@@ -396,7 +381,11 @@ function Telephonie() {
                                         </thead>
                                         <tbody>
                                             {detentions.map((d) => (
-                                                <tr key={d.id} className='odd:bg-background even:bg-muted/10'>
+                                                <tr
+                                                    key={d.id}
+                                                    id={`detention-${d.id}`}
+                                                    className={`transition-colors duration-700 ${detentionSurlignee === d.id ? 'bg-amber-500/20 ring-1 ring-inset ring-amber-500/50' : 'odd:bg-background even:bg-muted/10'}`}
+                                                >
                                                     <Cellule className='font-medium'>{nomDetenteur(d)}</Cellule>
                                                     <Cellule>
                                                         {d.appareil ? (
@@ -474,6 +463,20 @@ function Telephonie() {
                             </div>
                         )}
                     </section>
+                )}
+
+                {onglet === 'lignes' && filtreEcheance && (
+                    <div className='mb-3 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 py-1 pl-3.5 pr-1.5 text-xs font-medium text-foreground'>
+                        {t('telephonie.filtreEcheance', { date: formaterDate(filtreEcheance) })}
+                        <button
+                            type='button'
+                            onClick={() => setFiltreEcheance(null)}
+                            aria-label={t('telephonie.retirerFiltre')}
+                            className='flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground'
+                        >
+                            <LuX size={13} />
+                        </button>
+                    </div>
                 )}
 
                 {onglet === 'lignes' && (
@@ -586,6 +589,7 @@ function Telephonie() {
                 <RemiseForm
                     appareilsDisponibles={appareilsDisponibles}
                     lignesDisponibles={lignesDisponibles}
+                    lignePreselectionnee={fenetre.lignePresele}
                     onFerme={() => setFenetre(null)}
                     onEnregistre={charger}
                 />
@@ -593,9 +597,19 @@ function Telephonie() {
             {fenetre?.type === 'cloture' && (
                 <ClotureDetentionForm detention={fenetre.objet} onFerme={() => setFenetre(null)} onEnregistre={charger} />
             )}
+            {fenetre?.type === 'masquer' && (
+                <MasquerAlerteForm
+                    detention={fenetre.objet}
+                    nom={nomDetenteur(fenetre.objet)}
+                    objet={fenetre.objet.appareil ? fenetre.objet.appareil.modele : fenetre.objet.ligne?.numero}
+                    onFerme={() => setFenetre(null)}
+                    onEnregistre={charger}
+                />
+            )}
             {fenetre?.type === 'incident' && (
                 <IncidentForm
                     incident={fenetre.objet}
+                    preremplissage={fenetre.preremplissage}
                     appareilsEnService={appareilsEnService}
                     lignesAttribuees={lignesAttribuees}
                     onFerme={() => setFenetre(null)}

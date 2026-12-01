@@ -4,7 +4,7 @@ import { toast } from 'react-toastify';
 import SelectRecherchable from './SelectRecherchable';
 import MenuDeroulant from './MenuDeroulant';
 import { Fenetre, classeChamp, classeLabel, versTexte, versNombre, messageErreur } from './TelephonieForms';
-import { createRemise, cloturerDetention, createIncident, updateIncident, getSalariesTelephonie } from '../api/routes/telephonie';
+import { createRemise, cloturerDetention, createIncident, updateIncident, getSalariesTelephonie, ignorerAlerteTelephonie } from '../api/routes/telephonie';
 
 /**
  * Les trois actions qui manquaient à l'ouverture du module (16/11/2026) :
@@ -291,20 +291,24 @@ export function ClotureDetentionForm({ detention, onFerme, onEnregistre }) {
 const INCIDENT_VIDE = { date_incident: '', nature: 'perte', montant: '', suite_donnee: 'a_decider', observations: '' };
 
 /** Déclarer un incident : perte, casse, vol, dépassement de forfait. */
-export function IncidentForm({ incident, appareilsEnService = [], lignesAttribuees = [], onFerme, onEnregistre }) {
+export function IncidentForm({ incident, preremplissage, appareilsEnService = [], lignesAttribuees = [], onFerme, onEnregistre }) {
     const { t } = useTranslation();
     const optionsSalarie = useSalarieOptions();
     const premierRef = useRef(null);
 
+    // `preremplissage` : une déclaration NEUVE dont on connaît déjà la cible
+    // (matériel non restitué, depuis « Ce qui demande une action »). Distinct
+    // de `incident`, qui est un incident existant qu'on modifie.
+    const source = incident || preremplissage;
     const [salarieValue, setSalarieValue] = useState(() => {
-        if (incident?.personnel_id) return `p:${incident.personnel_id}`;
-        if (incident?.salarie_nom) return `n:${incident.salarie_nom}`;
+        if (source?.personnel_id) return `p:${source.personnel_id}`;
+        if (source?.salarie_nom) return `n:${source.salarie_nom}`;
         return '';
     });
-    const [appareilId, setAppareilId] = useState(incident?.appareil_id ? String(incident.appareil_id) : '');
-    const [ligneId, setLigneId] = useState(incident?.ligne_id ? String(incident.ligne_id) : '');
+    const [appareilId, setAppareilId] = useState(source?.appareil_id ? String(source.appareil_id) : '');
+    const [ligneId, setLigneId] = useState(source?.ligne_id ? String(source.ligne_id) : '');
     const [form, setForm] = useState(() => {
-        if (!incident) return { ...INCIDENT_VIDE, date_incident: new Date().toISOString().slice(0, 10) };
+        if (!incident) return { ...INCIDENT_VIDE, date_incident: new Date().toISOString().slice(0, 10), nature: preremplissage?.nature || INCIDENT_VIDE.nature };
         return {
             date_incident: String(incident.date_incident || '').slice(0, 10),
             nature: incident.nature,
@@ -405,6 +409,65 @@ export function IncidentForm({ incident, appareilsEnService = [], lignesAttribue
                 <span className={classeLabel}>{t('telephonie.observations')}</span>
                 <textarea rows={2} value={form.observations} onChange={(e) => maj('observations', e.target.value)} className={`${classeChamp} resize-none`} />
             </label>
+        </Fenetre>
+    );
+}
+
+// ------------------------------------------------------- Ce n'est pas lui
+
+/**
+ * Masquer l'alerte « matériel non restitué » d'UNE détention : l'alerte
+ * rapproche la sortie de la Fluctuation RH et le détenteur par le nom (voir
+ * TelephonieAlertes), deux homonymes la déclenchent donc à tort. Le motif est
+ * obligatoire, et l'alerte reste retrouvable pour être rétablie.
+ */
+export function MasquerAlerteForm({ detention, nom, objet, onFerme, onEnregistre }) {
+    const { t } = useTranslation();
+    const [motif, setMotif] = useState('');
+    const [erreur, setErreur] = useState('');
+    const [envoi, setEnvoi] = useState(false);
+    const champRef = useRef(null);
+
+    useEffect(() => { champRef.current?.focus(); }, []);
+
+    async function enregistrer() {
+        if (motif.trim().length < 3) { setErreur(t('telephonie.erreurMotifRequis')); return; }
+        setErreur('');
+        setEnvoi(true);
+        const res = await ignorerAlerteTelephonie(detention.id, motif.trim()).catch(() => null);
+        setEnvoi(false);
+        if (res?.ok) {
+            toast.success(t('telephonie.alerteMasquee'));
+            onEnregistre();
+            onFerme();
+            return;
+        }
+        toast.error(await messageErreur(res, t));
+    }
+
+    return (
+        <Fenetre
+            titre={t('telephonie.pasLuiTitre')}
+            sousTitre={t('telephonie.pasLuiSousTitre', { nom, objet })}
+            envoi={envoi}
+            onFerme={onFerme}
+            onEnregistre={enregistrer}
+            largeur='max-w-md'
+        >
+            <label className='flex flex-col gap-1 sm:col-span-2'>
+                <span className={classeLabel}>{t('telephonie.pasLuiMotif')} *</span>
+                <textarea
+                    ref={champRef}
+                    rows={3}
+                    maxLength={255}
+                    value={motif}
+                    onChange={(e) => setMotif(e.target.value)}
+                    placeholder={t('telephonie.pasLuiPlaceholder')}
+                    className={`${classeChamp} resize-none`}
+                />
+            </label>
+            {erreur && <p className='text-xs text-destructive sm:col-span-2'>{erreur}</p>}
+            <p className='text-xs text-muted-foreground sm:col-span-2'>{t('telephonie.pasLuiAide')}</p>
         </Fenetre>
     );
 }

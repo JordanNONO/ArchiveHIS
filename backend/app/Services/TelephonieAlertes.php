@@ -26,6 +26,21 @@ class TelephonieAlertes
     /** Au-delà, l'échéance est trop lointaine pour être actionnable. */
     private const JOURS_AVANT_ECHEANCE = 60;
 
+    /** Lettres accentuées → lettre de base, sans dépendre de la plateforme (voir cleNom). */
+    private const ACCENTS = [
+        'À' => 'A', 'Á' => 'A', 'Â' => 'A', 'Ã' => 'A', 'Ä' => 'A', 'Å' => 'A',
+        'à' => 'a', 'á' => 'a', 'â' => 'a', 'ã' => 'a', 'ä' => 'a', 'å' => 'a',
+        'Ç' => 'C', 'ç' => 'c',
+        'È' => 'E', 'É' => 'E', 'Ê' => 'E', 'Ë' => 'E', 'è' => 'e', 'é' => 'e', 'ê' => 'e', 'ë' => 'e',
+        'Ì' => 'I', 'Í' => 'I', 'Î' => 'I', 'Ï' => 'I', 'ì' => 'i', 'í' => 'i', 'î' => 'i', 'ï' => 'i',
+        'Ñ' => 'N', 'ñ' => 'n',
+        'Ò' => 'O', 'Ó' => 'O', 'Ô' => 'O', 'Õ' => 'O', 'Ö' => 'O', 'Ø' => 'O',
+        'ò' => 'o', 'ó' => 'o', 'ô' => 'o', 'õ' => 'o', 'ö' => 'o', 'ø' => 'o',
+        'Ù' => 'U', 'Ú' => 'U', 'Û' => 'U', 'Ü' => 'U', 'ù' => 'u', 'ú' => 'u', 'û' => 'u', 'ü' => 'u',
+        'Ý' => 'Y', 'ý' => 'y', 'ÿ' => 'y',
+        'Œ' => 'OE', 'œ' => 'oe', 'Æ' => 'AE', 'æ' => 'ae', 'ß' => 'ss',
+    ];
+
     /**
      * Nom comparable : sans accents, en majuscules, espaces réduits.
      *
@@ -34,19 +49,39 @@ class TelephonieAlertes
      * avec un nom saisi à la main. Le rapprochement se fait donc sur le texte,
      * faute de clé étrangère. Même normalisation que la migration de reprise
      * des incidents, pour que les deux tombent d'accord.
+     *
+     * Les accents sont retirés SANS iconv(//TRANSLIT) : son résultat dépend de
+     * la plateforme et de la locale (libiconv écrit « É » → « 'E », glibc en
+     * locale « C » écrit « ? »). Le nettoyage qui suit transformait ce signe
+     * en espace et coupait « Bélinga » en deux mots, si bien que « Élodie
+     * Bélinga » et « BELINGA Elodie » n'étaient pas reconnues comme la même
+     * personne — noms en double dans « Salariés sans téléphone » (retour
+     * utilisateur 2026-12-01). Ici le résultat est identique partout.
      */
     public static function cleNom(?string $nom): string
     {
-        $sans = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', (string) $nom) ?: (string) $nom;
-        $sans = preg_replace('/[^A-Za-z ]/', ' ', $sans);
+        $texte = strtr((string) $nom, self::ACCENTS);
+        // Lettre + accent séparé (saisie décomposée) ou lettre rare : intl
+        // décompose, puis on retire les signes combinants.
+        if (class_exists(\Normalizer::class)) {
+            $texte = \Normalizer::normalize($texte, \Normalizer::FORM_D) ?: $texte;
+        }
+        $texte = preg_replace('/\p{Mn}+/u', '', $texte) ?? $texte;
+        $texte = preg_replace('/[^A-Za-z ]/', ' ', $texte);
 
-        return trim(preg_replace('/\s+/', ' ', strtoupper($sans)));
+        return trim(preg_replace('/\s+/', ' ', strtoupper($texte)));
     }
 
     public function toutes(): array
     {
+        $sorties = $this->materielApresSortie();
+
         return [
-            'materiel_non_restitue' => $this->materielNonRestitue()->values()->all(),
+            'materiel_non_restitue' => $sorties->filter(fn (TelephonieDetention $d) => $d->alerte_ignoree_le === null)->values()->all(),
+            // Masquées par « Ce n'est pas lui » : gardées visibles à part, pour
+            // pouvoir les rétablir (un masque que personne ne retrouve est une
+            // alerte perdue pour de bon).
+            'materiel_ignore' => $sorties->filter(fn (TelephonieDetention $d) => $d->alerte_ignoree_le !== null)->values()->all(),
             'lignes_facturees_inutilement' => $this->lignesFactureesInutilement()->values()->all(),
             'engagements_proches' => $this->engagementsProches()->values()->all(),
         ];
@@ -61,19 +96,29 @@ class TelephonieAlertes
             + count($toutes['engagements_proches']);
     }
 
+    /** Alertes affichées : sans celles que quelqu'un a masquées. */
+    public function materielNonRestitue(): Collection
+    {
+        return $this->materielApresSortie()->filter(fn (TelephonieDetention $d) => $d->alerte_ignoree_le === null)->values();
+    }
+
     /**
      * Du matériel encore détenu par quelqu'un dont la Fluctuation RH a
      * enregistré la sortie. Le départ déclenche la restitution, pas l'inverse :
      * c'est donc la section `sortie` qui fait foi, et non un état du parc que
      * personne n'aura pensé à mettre à jour.
+     *
+     * Chaque détention porte `sorti_le`, et aussi la ligne de sortie qui a
+     * déclenché l'alerte (`sortie_ligne_id`, `sortie_mois`) : l'écran emmène
+     * directement dessus pour vérifier si c'est bien la bonne personne.
      */
-    public function materielNonRestitue(): Collection
+    private function materielApresSortie(): Collection
     {
         $sorties = [];
         $lignesSortie = FluctuationRh::where('section', 'sortie')
             ->whereNotNull('date_fin')
             ->whereDate('date_fin', '<=', now())
-            ->get(['salarie', 'date_fin']);
+            ->get(['id', 'mois', 'salarie', 'date_fin']);
 
         foreach ($lignesSortie as $sortie) {
             $cle = self::cleNom($sortie->salarie);
@@ -82,8 +127,12 @@ class TelephonieAlertes
             }
             // La sortie la plus récente l'emporte : un salarié peut être parti,
             // être revenu, et repartir.
-            if (!isset($sorties[$cle]) || $sortie->date_fin > $sorties[$cle]) {
-                $sorties[$cle] = $sortie->date_fin;
+            if (!isset($sorties[$cle]) || $sortie->date_fin > $sorties[$cle]['date']) {
+                $sorties[$cle] = [
+                    'date' => $sortie->date_fin,
+                    'ligne_id' => $sortie->id,
+                    'mois' => $sortie->mois->format('Y-m'),
+                ];
             }
         }
 
@@ -92,7 +141,7 @@ class TelephonieAlertes
         }
 
         return TelephonieDetention::enCours()
-            ->with(['personnel:id,nom,prenom', 'appareil:id,modele,imei', 'ligne:id,numero,operateur'])
+            ->with(['personnel:id,nom,prenom', 'appareil:id,modele,imei', 'ligne:id,numero,operateur', 'remise'])
             ->get()
             ->map(function (TelephonieDetention $detention) use ($sorties) {
                 $nom = $detention->nomSalarie();
@@ -105,7 +154,9 @@ class TelephonieAlertes
 
                 foreach ($cles as $cle) {
                     if ($cle !== '' && isset($sorties[$cle])) {
-                        $detention->setAttribute('sorti_le', $sorties[$cle]);
+                        $detention->setAttribute('sorti_le', $sorties[$cle]['date']);
+                        $detention->setAttribute('sortie_ligne_id', $sorties[$cle]['ligne_id']);
+                        $detention->setAttribute('sortie_mois', $sorties[$cle]['mois']);
 
                         return $detention;
                     }
@@ -113,7 +164,8 @@ class TelephonieAlertes
 
                 return null;
             })
-            ->filter();
+            ->filter()
+            ->values();
     }
 
     /**

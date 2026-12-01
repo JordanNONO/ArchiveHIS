@@ -40,11 +40,15 @@ class TelephonieDetention extends Model
         'motif_fin',
         'observations',
         'cree_par_id',
+        'alerte_ignoree_le',
+        'alerte_ignoree_motif',
+        'alerte_ignoree_par_id',
     ];
 
     protected $casts = [
         'date_debut' => 'date',
         'date_fin' => 'date',
+        'alerte_ignoree_le' => 'datetime',
     ];
 
     public function personnel()

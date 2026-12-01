@@ -428,6 +428,8 @@ Route::middleware('permission:gerer_telephonie')->group(function () {
 
     Route::post('/telephonie/remises', [TelephonieController::class, 'storeRemise']);
     Route::post('/telephonie/detentions/{detention}/cloturer', [TelephonieController::class, 'cloturerDetention']);
+    Route::post('/telephonie/detentions/{detention}/ignorer-alerte', [TelephonieController::class, 'ignorerAlerte']);
+    Route::delete('/telephonie/detentions/{detention}/ignorer-alerte', [TelephonieController::class, 'retablirAlerte']);
     Route::post('/telephonie/reprise', [TelephonieController::class, 'storeReprise']);
 
     Route::post('/telephonie/incidents', [TelephonieController::class, 'storeIncident']);

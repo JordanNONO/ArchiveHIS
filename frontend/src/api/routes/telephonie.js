@@ -2,7 +2,7 @@ import {
     TELEPHONIE_API, TELEPHONIE_SALARIES_SANS_API, TELEPHONIE_SALARIES_API, TELEPHONIE_LIGNE_CODES_API,
     CREATE_TELEPHONIE_APPAREIL_API, UPDATE_TELEPHONIE_APPAREIL_API, DELETE_TELEPHONIE_APPAREIL_API,
     CREATE_TELEPHONIE_LIGNE_API, UPDATE_TELEPHONIE_LIGNE_API, DELETE_TELEPHONIE_LIGNE_API,
-    CREATE_TELEPHONIE_REMISE_API, CLOTURER_TELEPHONIE_DETENTION_API, CREATE_TELEPHONIE_REPRISE_API,
+    CREATE_TELEPHONIE_REMISE_API, CLOTURER_TELEPHONIE_DETENTION_API, IGNORER_ALERTE_TELEPHONIE_API, RETABLIR_ALERTE_TELEPHONIE_API, CREATE_TELEPHONIE_REPRISE_API,
     CREATE_TELEPHONIE_INCIDENT_API, UPDATE_TELEPHONIE_INCIDENT_API, DELETE_TELEPHONIE_INCIDENT_API,
 } from '..';
 
@@ -90,6 +90,17 @@ export async function createRemise(data) {
 export async function cloturerDetention(id, data) {
     const { url, ...meta } = CLOTURER_TELEPHONIE_DETENTION_API;
     return await fetch(`${url}/${id}/cloturer`, { ...meta, body: JSON.stringify(data), credentials: 'include' })
+}
+
+/** « Ce n'est pas lui » : masque l'alerte de cette détention, avec un motif obligatoire. */
+export async function ignorerAlerteTelephonie(id, motif) {
+    const { url, ...meta } = IGNORER_ALERTE_TELEPHONIE_API;
+    return await fetch(`${url}/${id}/ignorer-alerte`, { ...meta, body: JSON.stringify({ motif }), credentials: 'include' })
+}
+
+export async function retablirAlerteTelephonie(id) {
+    const { url, ...meta } = RETABLIR_ALERTE_TELEPHONIE_API;
+    return await fetch(`${url}/${id}/ignorer-alerte`, { ...meta, credentials: 'include' })
 }
 
 /** Saisie rapide de l'existant : un modèle et un numéro suffisent. */

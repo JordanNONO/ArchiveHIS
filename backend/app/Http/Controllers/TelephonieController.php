@@ -9,6 +9,7 @@ use App\Models\TelephonieDetention;
 use App\Models\TelephonieIncident;
 use App\Models\TelephonieLigne;
 use App\Models\TelephonieRemise;
+use App\Services\SalariesPaie;
 use App\Services\TelephonieAlertes;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -398,6 +399,42 @@ class TelephonieController extends Controller
         return response()->json($detention->fresh(['appareil', 'ligne', 'personnel']), 200);
     }
 
+    /**
+     * « Ce n'est pas lui » : masque l'alerte « matériel non restitué » de CETTE
+     * détention (voir la migration ajoute_alerte_ignoree). Le motif est
+     * obligatoire — un masque sans raison est un oubli que personne ne
+     * retrouvera. Ne touche ni la détention ni le matériel : seul l'affichage
+     * de l'alerte change.
+     */
+    public function ignorerAlerte(Request $request, TelephonieDetention $detention)
+    {
+        if (!$detention->estEnCours()) {
+            return response()->json(['error' => 'Cette détention est déjà close.'], 409);
+        }
+
+        $valide = $request->validate(['motif' => 'required|string|min:3|max:255']);
+
+        $detention->update([
+            'alerte_ignoree_le' => now(),
+            'alerte_ignoree_motif' => trim($valide['motif']),
+            'alerte_ignoree_par_id' => auth('api')->id(),
+        ]);
+
+        return response()->json(['message' => 'Alerte masquée.'], 200);
+    }
+
+    /** Remet l'alerte masquée par ignorerAlerte(). */
+    public function retablirAlerte(TelephonieDetention $detention)
+    {
+        $detention->update([
+            'alerte_ignoree_le' => null,
+            'alerte_ignoree_motif' => null,
+            'alerte_ignoree_par_id' => null,
+        ]);
+
+        return response()->json(['message' => 'Alerte rétablie.'], 200);
+    }
+
     // ----------------------------------------------------------------- Reprise
 
     /**
@@ -508,25 +545,28 @@ class TelephonieController extends Controller
         $vus = [];
         $resultat = [];
 
+        // Clé = mots du nom triés (SalariesPaie::cle), donc indifférente à
+        // l'ordre : « MARTIN Sophie », « Sophie MARTIN » et « Sophie Anne
+        // MARTIN » ne comptent qu'une personne. L'ancienne clé ne couvrait que
+        // deux ordres ; un nom de trois mots, ou écrit dans un autre ordre,
+        // apparaissait en double (retour utilisateur 2026-12-01 : « des noms
+        // qui se répètent » dans « Salariés sans téléphone »). Même règle que
+        // les bulletins de paie, volontairement stricte : deux noms qui ne
+        // diffèrent que par un mot restent deux personnes, comme les deux
+        // AWASSI.
         foreach (Personnels::orderBy('nom')->orderBy('prenom')->get(['id', 'nom', 'prenom']) as $p) {
             $nom = trim("{$p->nom} {$p->prenom}");
-            $cle = TelephonieAlertes::cleNom($nom);
+            $cle = SalariesPaie::cle($nom);
             if ($cle === '' || isset($vus[$cle])) {
                 continue;
             }
-            // Les deux ordres : la Fluctuation RH écrit tantôt "MARTIN
-            // Sophie", tantôt "Sophie MARTIN" (même convention que
-            // TelephonieAlertes::materielNonRestitue()) — sans les deux clés,
-            // un nom libre dans l'ordre inverse ne serait jamais reconnu
-            // comme la même personne et apparaîtrait en double.
             $vus[$cle] = true;
-            $vus[TelephonieAlertes::cleNom("{$p->prenom} {$p->nom}")] = true;
             $resultat[] = ['personnel_id' => $p->id, 'nom' => $nom];
         }
 
         foreach (FluctuationRh::select('salarie')->distinct()->pluck('salarie') as $nomBrut) {
             $nom = trim((string) $nomBrut);
-            $cle = TelephonieAlertes::cleNom($nom);
+            $cle = SalariesPaie::cle($nom);
             if ($nom === '' || $cle === '' || isset($vus[$cle])) {
                 continue;
             }
@@ -555,12 +595,14 @@ class TelephonieController extends Controller
 
         $detenusParId = TelephonieDetention::enCours()->whereNotNull('personnel_id')->pluck('personnel_id')->unique();
         $detenusParNom = TelephonieDetention::enCours()->whereNull('personnel_id')->pluck('salarie_nom')
-            ->map(fn ($n) => TelephonieAlertes::cleNom($n))->filter()->unique();
+            ->map(fn ($n) => SalariesPaie::cle($n))->filter()->unique();
 
+        // Un salarié qui a une fiche peut avoir reçu son téléphone par son
+        // NOM (saisi à la main à la reprise) : sans ce second test il restait
+        // dans la liste « sans téléphone » alors qu'il en détient un.
         $restants = $univers->reject(function (array $s) use ($detenusParId, $detenusParNom) {
-            return $s['personnel_id']
-                ? $detenusParId->contains($s['personnel_id'])
-                : $detenusParNom->contains(TelephonieAlertes::cleNom($s['nom']));
+            return ($s['personnel_id'] && $detenusParId->contains($s['personnel_id']))
+                || $detenusParNom->contains(SalariesPaie::cle($s['nom']));
         })->values();
 
         return response()->json([

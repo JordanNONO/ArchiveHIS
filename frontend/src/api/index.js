@@ -1606,6 +1606,27 @@ export const CLOTURER_TELEPHONIE_DETENTION_API = {
         }
     }
 }
+// Masquer / rétablir l'alerte « matériel non restitué » d'une détention.
+export const IGNORER_ALERTE_TELEPHONIE_API = {
+    url: `${BASE_URL}/telephonie/detentions`,
+    method: "POST",
+    get headers() {
+        return {
+            "Authorization": authHeader(),
+            "Content-Type": "application/json"
+        }
+    }
+}
+export const RETABLIR_ALERTE_TELEPHONIE_API = {
+    url: `${BASE_URL}/telephonie/detentions`,
+    method: "DELETE",
+    get headers() {
+        return {
+            "Authorization": authHeader(),
+            "Content-Type": "application/json"
+        }
+    }
+}
 export const CREATE_TELEPHONIE_REPRISE_API = {
     url: `${BASE_URL}/telephonie/reprise`,
     method: "POST",
