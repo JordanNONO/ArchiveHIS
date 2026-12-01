@@ -1,11 +1,10 @@
 import { getDocumentLienFichier } from '../api/routes/document'
 
-/** "2026-10-01" → "Octobre 2026" dans la langue de l'interface (sans décalage de fuseau). */
+/** "2026-10-01" → "octobre 2026" dans la langue de l'interface (sans décalage de fuseau, sans majuscule forcée). */
 export function libelleMois(dateIso, langue) {
   if (!dateIso) return ''
   const [a, m] = dateIso.split('-').map(Number)
-  const texte = new Date(a, (m || 1) - 1, 1).toLocaleDateString(langue, { month: 'long', year: 'numeric' })
-  return texte.charAt(0).toUpperCase() + texte.slice(1)
+  return new Date(a, (m || 1) - 1, 1).toLocaleDateString(langue, { month: 'long', year: 'numeric' })
 }
 
 /** "2027-01-14" → "14 janvier 2027". */

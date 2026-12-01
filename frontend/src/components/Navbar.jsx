@@ -53,7 +53,7 @@ function Navbar({ toggleSidebar, compteurs = {} }) {
                     <>
                         <button
                             type='button'
-                            onClick={() => navigate('/?aTraiter=1')}
+                            onClick={() => navigate('/a-traiter')}
                             className='hidden h-8 items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-200 lg:inline-flex'
                         >
                             <span aria-hidden='true' className='h-2 w-2 rounded-full bg-amber-500' />

@@ -115,6 +115,8 @@ Route::post('/documents/partages-recus/marquer-tout-lu', [DocumentController::cl
 Route::post('/documents/partages-recus/{share}/marquer-lu', [DocumentController::class, 'marquerPartageLu']);
 Route::get('/documents/trash', [DocumentController::class, 'trash']);
 Route::get('/documents/a-traiter', [DocumentController::class, 'aTraiter']);
+// La liste complète derrière « N à traiter » (le panneau de l'accueil n'en montre que 5 par catégorie).
+Route::get('/documents/a-traiter/liste', [DocumentController::class, 'aTraiterListe']);
 // Simple compteur (lecture) — ouvert à tout le personnel interne, comme le
 // reste du registre des courriers ; seule l'action de traitement
 // (resoudreCourrier ci-dessous) reste réservée à traiter_courrier.

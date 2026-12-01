@@ -79,6 +79,7 @@ export function estLienActif(to, pathname) {
 // Pages hors menu : leur titre dans la barre du haut.
 const PAGES_HORS_MENU = [
     { test: (p) => p.startsWith('/view/'), labelKey: 'navbar.pageDocument', groupe: 'archives' },
+    { test: (p) => p === '/a-traiter', labelKey: 'aTraiter.titre', groupe: 'archives' },
     { test: (p) => p.startsWith('/espace/'), labelKey: 'sidebar.tableauDeBord', groupe: null },
     { test: (p) => p === '/profile', labelKey: 'sidebar.monProfil', groupe: null },
     { test: (p) => p === '/setting', labelKey: 'sidebar.administration', groupe: null },

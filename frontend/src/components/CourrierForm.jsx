@@ -32,7 +32,9 @@ const LABEL_CLASS = 'block text-sm font-medium mb-1.5'
 // dessous apporte déjà cette précision sans avoir besoin d'une case à part.
 // "Courrier recommandé" est retiré de la liste à l'entrant (voir plus bas) —
 // ça n'a de sens qu'à l'envoi.
-const TYPES_ENVOI = ['Courrier simple', 'Courrier recommandé', 'Mail', 'Colis']
+// « Main propre » (remise en main propre, avec ou sans décharge) vaut à
+// l'envoi comme à la réception — ajouté sur demande le 2026-12-01.
+const TYPES_ENVOI = ['Courrier simple', 'Courrier recommandé', 'Main propre', 'Mail', 'Colis']
 // États "en cours" proposés à la création — les états "finaux" (Payé,
 // Prélèvement, Traité) ne se choisissent plus ici : ils se posent depuis la
 // fiche du document via les boutons de résolution, qui archivent le courrier

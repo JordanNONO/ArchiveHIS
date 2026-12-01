@@ -318,8 +318,9 @@ function FormulaireAnnonce({ annonce, mois, salaries, enCours, onEnregistrer, on
   const moisLibelle = useMemo(() => {
     if (!mois) return '';
     const [annee, m] = mois.split('-').map(Number);
-    const libelle = new Date(annee, m - 1, 1).toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' });
-    return libelle.charAt(0).toUpperCase() + libelle.slice(1);
+    // Pas de majuscule forcée : en français un mois s'écrit « novembre 2026 » ;
+    // la locale donne déjà la bonne casse dans chaque langue.
+    return new Date(annee, m - 1, 1).toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' });
   }, [mois, i18n.language]);
 
   const formatDate = (d) => (d ? new Date(d).toLocaleDateString(i18n.language) : '');

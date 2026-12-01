@@ -447,7 +447,8 @@
     "essayezAutreTerme": "Prueba con otro término de búsqueda, o con otro filtro.",
     "documentsN": "Documentos ({{count}})",
     "aucunDocumentTrouve": "Ningún documento encontrado para «{{terme}}»",
-    "creer": "Crear"
+    "creer": "Crear",
+    "voirTousATraiter": "Ver la lista completa ({{count}})"
   },
   "categoriesSettings": {
     "nouvelleCategorie": "Nueva categoría",
@@ -2658,5 +2659,37 @@
     "titre": "Se ha producido un problema",
     "texte": "Recargue la página para continuar. Si el problema persiste, avise al administrador.",
     "recharger": "Recargar"
+  },
+  "aTraiter": {
+    "titre": "Documentos por tratar",
+    "sousTitre": "Todo lo que espera una validación o una corrección, en las carpetas que puede ver.",
+    "totalLibelle": "documentos en total",
+    "filtrerSituation": "Filtrar por situación",
+    "filtreTous": "Todos",
+    "filtreRetard": "Con retraso",
+    "filtreAttente": "En espera de tratamiento",
+    "filtreRejetes": "Rechazados o caducados",
+    "rechercher": "Buscar un título, una carpeta, un autor",
+    "tousLesDossiers": "Todas las carpetas",
+    "ordre": "Orden",
+    "triAncien": "Más antiguo primero",
+    "triRecent": "Más reciente primero",
+    "deposePar": "subido por {{auteur}}",
+    "tagRetard": "Con retraso",
+    "arriveAujourdhui": "llegó hoy",
+    "aucunResultat": "Ningún documento coincide.",
+    "aucunResultatAide": "Borre la búsqueda o elija otro filtro.",
+    "toutAfficher": "Mostrar todo",
+    "rienATraiter": "Nada que tratar por ahora.",
+    "chargementEchoue": "No se pudo cargar la lista.",
+    "reessayer": "Reintentar",
+    "resultats_one": "{{count}} documento · página {{page}} de {{pages}}",
+    "resultats_other": "{{count}} documentos · página {{page}} de {{pages}}",
+    "rejeteIlYA_one": "rechazado hace {{count}} d",
+    "rejeteIlYA_other": "rechazado hace {{count}} d",
+    "expireDepuis_one": "caducado hace {{count}} d",
+    "expireDepuis_other": "caducado hace {{count}} d",
+    "parPage_one": "{{count}} documento por página",
+    "parPage_other": "{{count}} documentos por página"
   }
 }

@@ -447,7 +447,8 @@
     "essayezAutreTerme": "Essayez un autre terme de recherche, ou un autre filtre.",
     "documentsN": "Documents ({{count}})",
     "aucunDocumentTrouve": "Aucun document trouvé pour « {{terme}} »",
-    "creer": "Créer"
+    "creer": "Créer",
+    "voirTousATraiter": "Voir la liste complète ({{count}})"
   },
   "categoriesSettings": {
     "nouvelleCategorie": "Nouvelle catégorie",
@@ -2658,5 +2659,37 @@
     "titre": "Un problème est survenu",
     "texte": "Rechargez la page pour continuer. Si le problème revient, prévenez l'administrateur.",
     "recharger": "Recharger"
+  },
+  "aTraiter": {
+    "titre": "Documents à traiter",
+    "sousTitre": "Tout ce qui attend une validation ou une correction, dans les dossiers que vous avez le droit de voir.",
+    "totalLibelle": "documents au total",
+    "filtrerSituation": "Filtrer par situation",
+    "filtreTous": "Tous",
+    "filtreRetard": "En retard",
+    "filtreAttente": "En attente de traitement",
+    "filtreRejetes": "Rejetés ou expirés",
+    "rechercher": "Rechercher un titre, un dossier, un auteur",
+    "tousLesDossiers": "Tous les dossiers",
+    "ordre": "Ordre",
+    "triAncien": "Plus ancien d'abord",
+    "triRecent": "Plus récent d'abord",
+    "deposePar": "déposé par {{auteur}}",
+    "tagRetard": "En retard",
+    "arriveAujourdhui": "arrivé aujourd'hui",
+    "aucunResultat": "Aucun document ne correspond.",
+    "aucunResultatAide": "Effacez la recherche ou choisissez un autre filtre.",
+    "toutAfficher": "Tout afficher",
+    "rienATraiter": "Rien à traiter pour le moment.",
+    "chargementEchoue": "Impossible de charger la liste.",
+    "reessayer": "Réessayer",
+    "resultats_one": "{{count}} document · page {{page}} sur {{pages}}",
+    "resultats_other": "{{count}} documents · page {{page}} sur {{pages}}",
+    "rejeteIlYA_one": "rejeté il y a {{count}} j",
+    "rejeteIlYA_other": "rejeté il y a {{count}} j",
+    "expireDepuis_one": "expiré depuis {{count}} j",
+    "expireDepuis_other": "expiré depuis {{count}} j",
+    "parPage_one": "{{count}} document par page",
+    "parPage_other": "{{count}} documents par page"
   }
 }

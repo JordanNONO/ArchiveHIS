@@ -720,11 +720,6 @@ function Home() {
     }),
   ].slice(0, 5);
 
-  function ouvrirEtDeplierATraiter() {
-    setShowATraiter(true);
-    requestAnimationFrame(() => aTraiterSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-  }
-
   const stats = [
     // bg-primary/10 (--primary est un bleu marine sombre, 215 55% 24%) reste
     // trop proche de bg-muted (gris neutre bleuté, 210 20% 95%) une fois
@@ -753,7 +748,8 @@ function Home() {
       value: totalATraiter,
       icon: LuAlertCircle,
       tint: 'bg-destructive/10 text-destructive',
-      onClick: ouvrirEtDeplierATraiter,
+      // Mène à la liste complète : le panneau de l'accueil n'en montre que 5 par catégorie.
+      to: '/a-traiter',
       apercu: apercuATraiter,
     },
     { id: 'traites', label: t('dossierToolbar.traites'), value: totalTraites, icon: LuCheckCircle2, tint: 'bg-green-500/10 text-green-600' },
@@ -896,7 +892,7 @@ function Home() {
                   : t('home.toutEstAJour')}
             </p>
           </div>
-          <p className='text-sm text-muted-foreground capitalize sm:text-right'>
+          <p className='text-sm text-muted-foreground sm:text-right'>
             {new Date().toLocaleDateString(i18n.resolvedLanguage, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
           </p>
         </div>
@@ -905,6 +901,7 @@ function Home() {
           <div ref={aTraiterSectionRef} className='rounded-2xl border border-accent/40 bg-accent/5 p-4 mb-4'>
             <div className='flex items-center justify-between mb-3'>
               <h3 className='text-sm font-semibold text-foreground'>{t('home.aTraiterBientot')}</h3>
+              <Link to='/a-traiter' className='ml-auto mr-3 text-xs font-medium text-primary hover:underline'>{t('home.voirTousATraiter', { count: totalATraiter })}</Link>
               <button onClick={() => setShowATraiter(false)} className='text-muted-foreground hover:text-foreground transition-colors'>
                 <IoClose size={18} />
               </button>

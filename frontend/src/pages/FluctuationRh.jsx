@@ -693,7 +693,7 @@ function FluctuationRh() {
                         onClick={() => setMois(cle)}
                         className={`relative rounded-lg border px-1 py-1.5 text-center transition-colors ${actif ? 'border-primary bg-primary text-white' : 'border-border hover:bg-muted'}`}
                       >
-                        <span className='block text-[11px] font-medium capitalize'>{court.replace('.', '')}</span>
+                        <span className='block text-[11px] font-medium'>{court.replace('.', '')}</span>
                         <span className={`block text-[11px] tabular-nums ${actif ? 'text-white/80' : 'text-muted-foreground'}`}>{infos?.total || '·'}</span>
                         {infos && infos.statut !== 'brouillon' && (
                           <span className={`absolute top-1 right-1 w-1.5 h-1.5 rounded-full ${infos.statut === 'transmis' ? 'bg-green-500' : 'bg-accent'}`} />

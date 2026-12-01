@@ -278,7 +278,7 @@ class AssistantIAService
             ],
             [
                 'theme' => 'Courriers',
-                'contenu' => "Depuis la page Courriers, \"Nouveau courrier\" permet d'enregistrer un courrier entrant (scan obligatoire) ou sortant (type : Courrier simple, Courrier recommandé, Mail, Colis). Plusieurs fichiers peuvent être joints au même courrier.",
+                'contenu' => "Depuis la page Courriers, \"Nouveau courrier\" permet d'enregistrer un courrier entrant (scan obligatoire) ou sortant (type : Courrier simple, Courrier recommandé, Main propre, Mail, Colis). Plusieurs fichiers peuvent être joints au même courrier.",
             ],
             [
                 'theme' => 'Messagerie interne',

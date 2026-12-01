@@ -447,7 +447,8 @@
     "essayezAutreTerme": "Versuchen Sie einen anderen Suchbegriff oder einen anderen Filter.",
     "documentsN": "Dokumente ({{count}})",
     "aucunDocumentTrouve": "Kein Dokument gefunden für „{{terme}}“",
-    "creer": "Erstellen"
+    "creer": "Erstellen",
+    "voirTousATraiter": "Vollständige Liste ansehen ({{count}})"
   },
   "categoriesSettings": {
     "nouvelleCategorie": "Neue Kategorie",
@@ -2658,5 +2659,37 @@
     "titre": "Ein Problem ist aufgetreten",
     "texte": "Laden Sie die Seite neu, um fortzufahren. Wenn das Problem bleibt, informieren Sie den Administrator.",
     "recharger": "Neu laden"
+  },
+  "aTraiter": {
+    "titre": "Zu bearbeitende Dokumente",
+    "sousTitre": "Alles, was auf eine Freigabe oder Korrektur wartet, in den Ordnern, die Sie sehen dürfen.",
+    "totalLibelle": "Dokumente insgesamt",
+    "filtrerSituation": "Nach Stand filtern",
+    "filtreTous": "Alle",
+    "filtreRetard": "Überfällig",
+    "filtreAttente": "Wartet auf Bearbeitung",
+    "filtreRejetes": "Abgelehnt oder abgelaufen",
+    "rechercher": "Titel, Ordner oder Autor suchen",
+    "tousLesDossiers": "Alle Ordner",
+    "ordre": "Reihenfolge",
+    "triAncien": "Älteste zuerst",
+    "triRecent": "Neueste zuerst",
+    "deposePar": "eingereicht von {{auteur}}",
+    "tagRetard": "Überfällig",
+    "arriveAujourdhui": "heute eingegangen",
+    "aucunResultat": "Kein Dokument passt.",
+    "aucunResultatAide": "Löschen Sie die Suche oder wählen Sie einen anderen Filter.",
+    "toutAfficher": "Alles anzeigen",
+    "rienATraiter": "Im Moment nichts zu bearbeiten.",
+    "chargementEchoue": "Die Liste konnte nicht geladen werden.",
+    "reessayer": "Erneut versuchen",
+    "resultats_one": "{{count}} Dokument · Seite {{page}} von {{pages}}",
+    "resultats_other": "{{count}} Dokumente · Seite {{page}} von {{pages}}",
+    "rejeteIlYA_one": "vor {{count}} T abgelehnt",
+    "rejeteIlYA_other": "vor {{count}} T abgelehnt",
+    "expireDepuis_one": "seit {{count}} T abgelaufen",
+    "expireDepuis_other": "seit {{count}} T abgelaufen",
+    "parPage_one": "{{count}} Dokument pro Seite",
+    "parPage_other": "{{count}} Dokumente pro Seite"
   }
 }

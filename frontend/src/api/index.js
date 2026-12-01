@@ -248,6 +248,16 @@ export const A_TRAITER_DOCUMENTS_API = {
         }
     }
 }
+// La liste complète derrière « N à traiter » (le panneau ci-dessus n'en renvoie que 5 par catégorie).
+export const A_TRAITER_LISTE_DOCUMENTS_API = {
+    url: `${BASE_URL}/documents/a-traiter/liste`,
+    method: "GET",
+    get headers() {
+        return {
+            "Authorization": authHeader(),
+        }
+    }
+}
 export const COURRIER_COMPTEURS_DOCUMENTS_API = {
     url: `${BASE_URL}/documents/courrier/compteurs`,
     method: "GET",

@@ -159,8 +159,9 @@ export function decalerMois(mois, delta) {
 
 export function libelleMois(mois, langue = 'fr') {
   const [a, m] = mois.split('-').map(Number);
-  const texte = new Date(a, m - 1, 1).toLocaleDateString(langue, { month: 'long', year: 'numeric' });
-  return texte.charAt(0).toUpperCase() + texte.slice(1);
+  // Pas de majuscule forcée : « novembre 2026 » en français, « November 2026 »
+  // en anglais — la locale donne déjà la bonne casse.
+  return new Date(a, m - 1, 1).toLocaleDateString(langue, { month: 'long', year: 'numeric' });
 }
 
 export function formatDateCourte(iso) {

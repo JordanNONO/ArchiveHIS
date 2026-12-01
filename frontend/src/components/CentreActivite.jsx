@@ -33,7 +33,7 @@ function CentreActivite({ compteurs = {} }) {
 
     const total = nbNotifications + totalNonLus;
     const taches = [
-        { id: 'documents', to: '/?aTraiter=1', icon: LuFileText, n: compteurs.documents || 0, cle: 'navbar.tacheDocuments' },
+        { id: 'documents', to: '/a-traiter', icon: LuFileText, n: compteurs.documents || 0, cle: 'navbar.tacheDocuments' },
         { id: 'courriers', to: '/courriers', icon: LuMail, n: compteurs.courriers || 0, cle: 'navbar.tacheCourriers' },
         { id: 'appels', to: '/appels', icon: LuPhoneIncoming, n: compteurs.appels || 0, cle: 'navbar.tacheAppels' },
         { id: 'cheques', to: '/cheques', icon: LuLandmark, n: compteurs.cheques || 0, cle: 'navbar.tacheCheques' },

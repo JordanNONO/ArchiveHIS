@@ -7,7 +7,8 @@
  * "NOM Prenom MM-AAAA" ou "moisannee" collé, avec ou sans accents.
  */
 
-const MOIS_LABELS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+// Sans majuscule : en français un mois s'écrit « novembre 2026 ».
+const MOIS_LABELS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const MOIS_NORMALISES = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin', 'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre'];
 const ABREVIATIONS_MOIS = { jan: 0, janv: 0, fev: 1, fevr: 1, avr: 3, juil: 6, aou: 7, sep: 8, sept: 8, oct: 9, nov: 10, dec: 11 };
 const MOTS_IGNORES = ['bulletin', 'bulletins', 'paie', 'de', 'du', 'des', 'la', 'le', 'bp', 'salaire', 'fiche', 'mois', 'scan', 'copie', 'pdf', 'final', 'v'];
@@ -31,13 +32,13 @@ export function decalerCle(cle, delta) {
     return cleMois(d.getFullYear(), d.getMonth());
 }
 
-/** Libellé lisible d'une clé "AAAA-MM", ex. "Novembre 2026". */
+/** Libellé lisible d'une clé "AAAA-MM", ex. "novembre 2026". */
 export function libelleMois(cle) {
     const moisIndex = Number(cle.slice(5)) - 1;
     return `${MOIS_LABELS[moisIndex]} ${cle.slice(0, 4)}`;
 }
 
-/** Libellé court, pour une colonne étroite (grille de suivi), ex. "Nov. 26". */
+/** Libellé court, pour une colonne étroite (grille de suivi), ex. "nov. 26". */
 export function libelleMoisCourt(cle) {
     const moisIndex = Number(cle.slice(5)) - 1;
     return `${MOIS_LABELS[moisIndex].slice(0, 3)}. ${cle.slice(2, 4)}`;

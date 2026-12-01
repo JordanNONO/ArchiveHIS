@@ -447,7 +447,8 @@
     "essayezAutreTerme": "Try another search term, or another filter.",
     "documentsN": "Documents ({{count}})",
     "aucunDocumentTrouve": "No document found for \"{{terme}}\"",
-    "creer": "Create"
+    "creer": "Create",
+    "voirTousATraiter": "See the full list ({{count}})"
   },
   "categoriesSettings": {
     "nouvelleCategorie": "New category",
@@ -2658,5 +2659,37 @@
     "titre": "Something went wrong",
     "texte": "Reload the page to continue. If the problem persists, contact the administrator.",
     "recharger": "Reload"
+  },
+  "aTraiter": {
+    "titre": "Documents to process",
+    "sousTitre": "Everything waiting for approval or correction, in the folders you are allowed to see.",
+    "totalLibelle": "documents in total",
+    "filtrerSituation": "Filter by status",
+    "filtreTous": "All",
+    "filtreRetard": "Overdue",
+    "filtreAttente": "Waiting to be processed",
+    "filtreRejetes": "Rejected or expired",
+    "rechercher": "Search a title, a folder, an author",
+    "tousLesDossiers": "All folders",
+    "ordre": "Order",
+    "triAncien": "Oldest first",
+    "triRecent": "Newest first",
+    "deposePar": "submitted by {{auteur}}",
+    "tagRetard": "Overdue",
+    "arriveAujourdhui": "arrived today",
+    "aucunResultat": "No document matches.",
+    "aucunResultatAide": "Clear the search or pick another filter.",
+    "toutAfficher": "Show everything",
+    "rienATraiter": "Nothing to process right now.",
+    "chargementEchoue": "The list could not be loaded.",
+    "reessayer": "Try again",
+    "resultats_one": "{{count}} document · page {{page}} of {{pages}}",
+    "resultats_other": "{{count}} documents · page {{page}} of {{pages}}",
+    "rejeteIlYA_one": "rejected {{count}} d ago",
+    "rejeteIlYA_other": "rejected {{count}} d ago",
+    "expireDepuis_one": "expired {{count}} d ago",
+    "expireDepuis_other": "expired {{count}} d ago",
+    "parPage_one": "{{count}} document per page",
+    "parPage_other": "{{count}} documents per page"
   }
 }

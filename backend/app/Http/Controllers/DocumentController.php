@@ -2066,6 +2066,7 @@ class DocumentController extends Controller
         $user = auth('api')->user();
         $seuilAttente = now()->subDays(7);
         $dernierChangement = HistoriqueStatut::selectRaw('document_archive_id, MAX(date_changement) as derniere_date')
+            ->where('type_evenement', 'statut')
             ->groupBy('document_archive_id');
 
         $enAttenteQuery = DocumentArchive::query()
@@ -2131,6 +2132,152 @@ class DocumentController extends Controller
                 'echeance' => $d->echeance_traitement_le?->toDateString(),
                 'depassee' => $d->echeance_traitement_le && $d->echeance_traitement_le->isPast(),
             ]),
+        ], 200);
+    }
+
+    /** Jours d'attente au-delà desquels un document en attente est « en retard ». */
+    private const JOURS_ATTENTE_RETARD = 7;
+
+    /**
+     * La liste COMPLÈTE de ce que compte « N à traiter » (barre du haut, carte
+     * de l'accueil, Mes tâches) — demande explicite 2026-12-01. Le panneau de
+     * l'accueil (aTraiter) n'en montre que 5 par catégorie, aucun écran ne
+     * montrait les N documents.
+     *
+     * Même périmètre que le compteur (CategorieController::index) : statuts des
+     * groupes « attention » (rejeté, expiré) et « en_cours » (soumis, transmis,
+     * en cours de traitement), même règle de visibilité, documents d'un dossier
+     * existant. « Tous » retombe donc sur le même nombre.
+     *
+     * « En retard » = un document EN ATTENTE depuis 7 jours ou plus, OU dont le
+     * délai de traitement posé à l'archivage est dépassé. C'est un filtre qui
+     * recoupe « en attente », pas une troisième famille.
+     *
+     * Les compteurs des filtres et la liste des dossiers portent sur tout le
+     * périmètre, pas sur la recherche en cours : ils servent à choisir, pas à
+     * décrire le résultat.
+     */
+    public function aTraiterListe(Request $request)
+    {
+        $valide = $request->validate([
+            'filtre' => 'nullable|in:tous,retard,attente,rejetes',
+            'q' => 'nullable|string|max:120',
+            'dossier' => 'nullable|integer|min:1',
+            'tri' => 'nullable|in:ancien,recent',
+            'page' => 'nullable|integer|min:1',
+        ]);
+
+        $user = auth('api')->user();
+        $filtre = $valide['filtre'] ?? 'tous';
+        $tri = $valide['tri'] ?? 'ancien';
+        $enAttente = StatutDocument::parGroupe('en_cours');
+        $rejetes = StatutDocument::parGroupe('attention');
+        $depuisSql = 'COALESCE(derniers.derniere_date, document_archives.created_at)';
+        $seuilAttente = now()->subDays(self::JOURS_ATTENTE_RETARD);
+
+        $dernierChangement = HistoriqueStatut::selectRaw('document_archive_id, MAX(date_changement) as derniere_date')
+            ->where('type_evenement', 'statut')
+            ->groupBy('document_archive_id');
+
+        // Le périmètre, sans aucun filtre : sert aux compteurs et à la liste.
+        $perimetre = function () use ($user, $enAttente, $rejetes, $dernierChangement) {
+            $q = DocumentArchive::query()
+                ->whereIn('document_archives.status_doc', array_merge($enAttente, $rejetes))
+                ->whereHas('categorieDocument')
+                ->leftJoinSub($dernierChangement, 'derniers', 'document_archives.id', '=', 'derniers.document_archive_id');
+            $this->restreindreParVisibilite($q, $user);
+
+            return $q;
+        };
+
+        $enRetard = function ($q) use ($enAttente, $depuisSql, $seuilAttente) {
+            $q->whereIn('document_archives.status_doc', $enAttente)
+                ->where(function ($w) use ($depuisSql, $seuilAttente) {
+                    $w->whereRaw("{$depuisSql} <= ?", [$seuilAttente->toDateTimeString()])
+                        ->orWhere(function ($e) {
+                            $e->whereNotNull('document_archives.echeance_traitement_le')
+                                ->whereDate('document_archives.echeance_traitement_le', '<', now()->toDateString());
+                        });
+                });
+        };
+
+        $compteurs = [
+            'tous' => $perimetre()->count(),
+            'attente' => $perimetre()->whereIn('document_archives.status_doc', $enAttente)->count(),
+            'rejetes' => $perimetre()->whereIn('document_archives.status_doc', $rejetes)->count(),
+            'retard' => $perimetre()->where($enRetard)->count(),
+        ];
+
+        $parDossier = $perimetre()
+            ->select('document_archives.categorie_id', DB::raw('count(*) as total'))
+            ->groupBy('document_archives.categorie_id')
+            ->pluck('total', 'categorie_id');
+        $dossiers = CategorieDocument::whereIn('id', $parDossier->keys())
+            ->get(['id', 'libelle_cat', 'libelle_cat_en'])
+            ->map(fn ($c) => ['id' => $c->id, 'nom' => $c->libelle_cat, 'nom_en' => $c->libelle_cat_en, 'total' => (int) $parDossier[$c->id]])
+            ->sortBy('nom', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
+
+        $liste = $perimetre();
+        match ($filtre) {
+            'retard' => $liste->where($enRetard),
+            'attente' => $liste->whereIn('document_archives.status_doc', $enAttente),
+            'rejetes' => $liste->whereIn('document_archives.status_doc', $rejetes),
+            default => null,
+        };
+        if (!empty($valide['dossier'])) {
+            $liste->where('document_archives.categorie_id', $valide['dossier']);
+        }
+        // Chaque mot doit se retrouver quelque part (titre, auteur, référence,
+        // dossier, type) : « facture dupont » trouve un titre qui contient les deux.
+        foreach (preg_split('/\s+/', trim((string) ($valide['q'] ?? '')), -1, PREG_SPLIT_NO_EMPTY) as $mot) {
+            $like = '%' . addcslashes($mot, '%_\\') . '%';
+            $liste->where(function ($w) use ($like) {
+                $w->where('document_archives.titre_document', 'like', $like)
+                    ->orWhere('document_archives.auteur', 'like', $like)
+                    ->orWhere('document_archives.code_reference', 'like', $like)
+                    ->orWhereHas('categorieDocument', fn ($c) => $c->where('libelle_cat', 'like', $like))
+                    ->orWhereHas('typeDocument', fn ($t) => $t->where('libelle', 'like', $like));
+            });
+        }
+
+        $page = $liste
+            ->with(['categorieDocument:id,libelle_cat,libelle_cat_en', 'typeDocument:id,libelle,libelle_en'])
+            ->select('document_archives.*', DB::raw("{$depuisSql} as depuis"))
+            ->orderByRaw($depuisSql . ($tri === 'ancien' ? ' asc' : ' desc'))
+            ->orderBy('document_archives.id')
+            ->paginate(20, ['*'], 'page', (int) ($valide['page'] ?? 1));
+
+        $documents = $page->getCollection()->map(function ($d) use ($enAttente, $seuilAttente) {
+            $depuis = \Carbon\Carbon::parse($d->depuis);
+            $attente = in_array($d->status_doc instanceof \BackedEnum ? $d->status_doc->value : $d->status_doc, $enAttente, true);
+            $echeance = $d->echeance_traitement_le;
+            $delaiDepasse = $attente && $echeance && $echeance->lt(now()->startOfDay());
+
+            return [
+                'id' => $d->id,
+                'titre' => $d->titre_document,
+                'extension' => pathinfo($d->chemin_stockage_serveur ?? $d->nom_fichier_original ?? '', PATHINFO_EXTENSION),
+                'auteur' => $d->auteur,
+                'statut' => $d->status_doc instanceof \BackedEnum ? $d->status_doc->value : $d->status_doc,
+                'attente' => $attente,
+                'jours' => max(0, (int) $depuis->diffInDays(now())),
+                'echeance' => $echeance?->toDateString(),
+                'delai_depasse' => (bool) $delaiDepasse,
+                'en_retard' => $attente && ($depuis->lte($seuilAttente) || $delaiDepasse),
+                'dossier' => $d->categorieDocument ? ['nom' => $d->categorieDocument->libelle_cat, 'nom_en' => $d->categorieDocument->libelle_cat_en] : null,
+                'type' => $d->typeDocument ? ['nom' => $d->typeDocument->libelle, 'nom_en' => $d->typeDocument->libelle_en] : null,
+            ];
+        });
+
+        return response()->json([
+            'documents' => $documents,
+            'page' => $page->currentPage(),
+            'pages' => $page->lastPage(),
+            'total_resultats' => $page->total(),
+            'par_page' => $page->perPage(),
+            'compteurs' => $compteurs,
+            'dossiers' => $dossiers,
         ], 200);
     }
 
