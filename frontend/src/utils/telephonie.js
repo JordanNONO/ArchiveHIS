@@ -32,3 +32,32 @@ export function joursDepuis(valeur, aujourdhui = new Date()) {
 
 /** Au-delà de cette durée sans restitution, l'alerte passe du orange au rouge. */
 export const JOURS_AVANT_ROUGE = 15;
+
+/** Nom comparable : sans accents, sans ponctuation, mots triés — « MARTIN Sophie » = « Sophie martin ». */
+export function cleNomPersonne(nom) {
+    return String(nom || '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase().replace(/[^A-Z ]/g, ' ')
+        .split(' ').filter(Boolean).sort().join(' ');
+}
+
+/**
+ * Regroupe des détentions par personne : le téléphone et la ligne SIM d'un
+ * même salarié parti ne font qu'une alerte. Le téléphone passe avant la ligne.
+ * Renvoie [{ cle, nom, sorti_le, sortie_ligne_id, sortie_mois, items }].
+ */
+export function grouperParPersonne(detentions) {
+    const groupes = new Map();
+    for (const d of detentions) {
+        const cle = cleNomPersonne(nomDetenteur(d)) || `#${d.id}`;
+        if (!groupes.has(cle)) {
+            groupes.set(cle, {
+                cle, nom: nomDetenteur(d), sorti_le: d.sorti_le, sortie_ligne_id: d.sortie_ligne_id, sortie_mois: d.sortie_mois, items: [],
+            });
+        }
+        groupes.get(cle).items.push(d);
+    }
+    for (const g of groupes.values()) g.items.sort((a, b) => (a.appareil ? 0 : 1) - (b.appareil ? 0 : 1));
+
+    return [...groupes.values()];
+}

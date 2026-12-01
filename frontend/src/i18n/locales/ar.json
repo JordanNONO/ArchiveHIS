@@ -2524,7 +2524,22 @@
     "pasLuiAide": "يُخفى التنبيه لهذا الجهاز فقط، ويمكن إيجاده ضمن «ما يتطلب إجراءً» لإعادته.",
     "erreurMotifRequis": "اذكر سببًا (3 أحرف على الأقل).",
     "filtreEcheance": "انتهاء بتاريخ {{date}}",
-    "retirerFiltre": "إزالة التصفية"
+    "retirerFiltre": "إزالة التصفية",
+    "kickerNonRestitue": "جهاز لم يُعَد",
+    "kickerLigneLibre": "باقة مدفوعة دون فائدة",
+    "kickerEngagement": "نهاية الالتزام",
+    "sortiLe": "غادر الفريق بتاريخ {{date}}",
+    "libreDepuis": "بلا حائز منذ {{date}}",
+    "coutParMois": "{{cout}} / شهر",
+    "coutMensuelTitre": "التكلفة الشهرية للباقة",
+    "dejaPaye": "{{total}} دُفعت دون فائدة",
+    "engagementTitre": "{{operateur}} · ينتهي بتاريخ {{date}}",
+    "engagementSous": "{{nombre}} خط · {{cout}} شهريًا — الوقت المناسب لإعادة التفاوض أو الإلغاء",
+    "dansJours": "بعد {{jours}} يوم",
+    "alerteEngagementJoursTitre": "الأيام المتبقية لنهاية الالتزام",
+    "actionsAlerte": "إجراءات أخرى",
+    "marquerRestitueObjet": "تسجيل «{{objet}}» كمُعاد",
+    "declarerPerduObjet": "التصريح بفقدان: {{objet}}"
   },
   "bulletinPaie": {
     "aChoisir": "يجب الاختيار",

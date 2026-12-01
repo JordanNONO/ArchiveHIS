@@ -2313,7 +2313,22 @@
     "pasLuiAide": "The alert is hidden for this equipment only. You can find it under “What needs action” to restore it.",
     "erreurMotifRequis": "Enter a reason (at least 3 characters).",
     "filtreEcheance": "Term ending {{date}}",
-    "retirerFiltre": "Remove the filter"
+    "retirerFiltre": "Remove the filter",
+    "kickerNonRestitue": "Equipment not returned",
+    "kickerLigneLibre": "Plan paid for nothing",
+    "kickerEngagement": "Contract ending",
+    "sortiLe": "Left the company on {{date}}",
+    "libreDepuis": "No holder since {{date}}",
+    "coutParMois": "{{cout}} / month",
+    "coutMensuelTitre": "Monthly cost of the plan",
+    "dejaPaye": "{{total}} already paid for nothing",
+    "engagementTitre": "{{operateur}} · ends on {{date}}",
+    "engagementSous": "{{nombre}} line(s) · {{cout}} per month — the right time to renegotiate or cancel",
+    "dansJours": "in {{jours}} d",
+    "alerteEngagementJoursTitre": "Days until the contract ends",
+    "actionsAlerte": "More actions",
+    "marquerRestitueObjet": "Mark “{{objet}}” as returned",
+    "declarerPerduObjet": "Report as lost: {{objet}}"
   },
   "bulletinPaie": {
     "aChoisir": "to choose",

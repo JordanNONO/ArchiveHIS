@@ -10,7 +10,7 @@ import { usePermissions } from '../hooks/usePermissions';
 import { AppareilForm, LigneForm } from '../components/TelephonieForms';
 import { RemiseForm, ClotureDetentionForm, IncidentForm, MasquerAlerteForm } from '../components/TelephonieActions';
 import AlertesAFaire from '../components/AlertesAFaire';
-import { formaterDate, formaterEuros, nomDetenteur } from '../utils/telephonie';
+import { formaterDate, formaterEuros, nomDetenteur, grouperParPersonne } from '../utils/telephonie';
 import TelephonieReprise from '../components/TelephonieReprise';
 
 /**
@@ -136,8 +136,9 @@ function Telephonie() {
 
     const resume = parc?.resume;
     const alertes = parc?.alertes;
+    // Une alerte par personne (son téléphone et sa ligne SIM comptent pour une), comme l'affichage.
     const nbAlertes = alertes
-        ? alertes.materiel_non_restitue.length + alertes.lignes_facturees_inutilement.length + alertes.engagements_proches.length
+        ? grouperParPersonne(alertes.materiel_non_restitue).length + alertes.lignes_facturees_inutilement.length + alertes.engagements_proches.length
         : 0;
 
     const modelesConnus = useMemo(
@@ -195,9 +196,9 @@ function Telephonie() {
         }));
     }
 
-    async function retablirAlerte(d) {
-        const res = await retablirAlerteTelephonie(d.id).catch(() => null);
-        if (res?.ok) {
+    async function retablirAlerte(detentionsAlerte) {
+        const reponses = await Promise.all(detentionsAlerte.map((d) => retablirAlerteTelephonie(d.id).catch(() => null)));
+        if (reponses.every((r) => r?.ok)) {
             toast.success(t('telephonie.alerteRetablie'));
             charger();
         } else {
@@ -219,7 +220,7 @@ function Telephonie() {
             },
         }),
         voirSortie: (d) => navigate(`/fluctuation-rh?mois=${encodeURIComponent(d.sortie_mois)}&ligne=${encodeURIComponent(d.sortie_ligne_id)}`),
-        masquer: (d) => setFenetre({ type: 'masquer', objet: d }),
+        masquer: (detentionsAlerte) => setFenetre({ type: 'masquer', objets: detentionsAlerte }),
         retablir: retablirAlerte,
         attribuerLigne: (l) => setFenetre({ type: 'remise', lignePresele: ligneDuParc(l) }),
         modifierLigne: (l) => setFenetre({ type: 'ligne', objet: ligneDuParc(l) }),
@@ -599,9 +600,9 @@ function Telephonie() {
             )}
             {fenetre?.type === 'masquer' && (
                 <MasquerAlerteForm
-                    detention={fenetre.objet}
-                    nom={nomDetenteur(fenetre.objet)}
-                    objet={fenetre.objet.appareil ? fenetre.objet.appareil.modele : fenetre.objet.ligne?.numero}
+                    detentions={fenetre.objets}
+                    nom={nomDetenteur(fenetre.objets[0])}
+                    objet={fenetre.objets.map((d) => (d.appareil ? d.appareil.modele : d.ligne?.numero)).join(' · ')}
                     onFerme={() => setFenetre(null)}
                     onEnregistre={charger}
                 />

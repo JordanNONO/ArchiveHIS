@@ -2313,7 +2313,22 @@
     "pasLuiAide": "La alerta se oculta solo para este equipo. Puede encontrarla en «Lo que requiere acción» para restablecerla.",
     "erreurMotifRequis": "Indique un motivo (al menos 3 caracteres).",
     "filtreEcheance": "Vencimiento del {{date}}",
-    "retirerFiltre": "Quitar el filtro"
+    "retirerFiltre": "Quitar el filtro",
+    "kickerNonRestitue": "Equipo sin devolver",
+    "kickerLigneLibre": "Plan pagado en vano",
+    "kickerEngagement": "Fin de permanencia",
+    "sortiLe": "Salió de la plantilla el {{date}}",
+    "libreDepuis": "Sin titular desde el {{date}}",
+    "coutParMois": "{{cout}} / mes",
+    "coutMensuelTitre": "Coste mensual del plan",
+    "dejaPaye": "{{total}} ya pagados en vano",
+    "engagementTitre": "{{operateur}} · vence el {{date}}",
+    "engagementSous": "{{nombre}} línea(s) · {{cout}} al mes — el momento de renegociar o rescindir",
+    "dansJours": "en {{jours}} d",
+    "alerteEngagementJoursTitre": "Días hasta el fin de la permanencia",
+    "actionsAlerte": "Más acciones",
+    "marquerRestitueObjet": "Marcar «{{objet}}» como devuelto",
+    "declarerPerduObjet": "Declarar perdido: {{objet}}"
   },
   "bulletinPaie": {
     "aChoisir": "por elegir",

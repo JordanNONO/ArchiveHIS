@@ -2313,7 +2313,22 @@
     "pasLuiAide": "Der Hinweis wird nur für dieses Gerät ausgeblendet. Unter „Was zu tun ist“ lässt er sich wiederherstellen.",
     "erreurMotifRequis": "Geben Sie einen Grund an (mindestens 3 Zeichen).",
     "filtreEcheance": "Laufzeitende am {{date}}",
-    "retirerFiltre": "Filter entfernen"
+    "retirerFiltre": "Filter entfernen",
+    "kickerNonRestitue": "Gerät nicht zurückgegeben",
+    "kickerLigneLibre": "Umsonst bezahlter Tarif",
+    "kickerEngagement": "Vertragsende",
+    "sortiLe": "Am {{date}} ausgeschieden",
+    "libreDepuis": "Ohne Inhaber seit {{date}}",
+    "coutParMois": "{{cout}} / Monat",
+    "coutMensuelTitre": "Monatliche Kosten des Tarifs",
+    "dejaPaye": "{{total}} bereits umsonst bezahlt",
+    "engagementTitre": "{{operateur}} · endet am {{date}}",
+    "engagementSous": "{{nombre}} Leitung(en) · {{cout}} pro Monat — der richtige Zeitpunkt zum Neuverhandeln oder Kündigen",
+    "dansJours": "in {{jours}} T",
+    "alerteEngagementJoursTitre": "Tage bis zum Vertragsende",
+    "actionsAlerte": "Weitere Aktionen",
+    "marquerRestitueObjet": "„{{objet}}“ als zurückgegeben markieren",
+    "declarerPerduObjet": "Als verloren melden: {{objet}}"
   },
   "bulletinPaie": {
     "aChoisir": "auswählen",

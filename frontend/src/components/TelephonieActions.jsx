@@ -421,7 +421,7 @@ export function IncidentForm({ incident, preremplissage, appareilsEnService = []
  * TelephonieAlertes), deux homonymes la déclenchent donc à tort. Le motif est
  * obligatoire, et l'alerte reste retrouvable pour être rétablie.
  */
-export function MasquerAlerteForm({ detention, nom, objet, onFerme, onEnregistre }) {
+export function MasquerAlerteForm({ detentions, nom, objet, onFerme, onEnregistre }) {
     const { t } = useTranslation();
     const [motif, setMotif] = useState('');
     const [erreur, setErreur] = useState('');
@@ -434,15 +434,18 @@ export function MasquerAlerteForm({ detention, nom, objet, onFerme, onEnregistre
         if (motif.trim().length < 3) { setErreur(t('telephonie.erreurMotifRequis')); return; }
         setErreur('');
         setEnvoi(true);
-        const res = await ignorerAlerteTelephonie(detention.id, motif.trim()).catch(() => null);
+        // Toute la personne d'un coup : son téléphone et sa ligne SIM ne sont qu'une alerte à l'écran.
+        const reponses = await Promise.all(detentions.map((d) => ignorerAlerteTelephonie(d.id, motif.trim()).catch(() => null)));
         setEnvoi(false);
-        if (res?.ok) {
+        if (reponses.every((r) => r?.ok)) {
             toast.success(t('telephonie.alerteMasquee'));
             onEnregistre();
             onFerme();
             return;
         }
-        toast.error(await messageErreur(res, t));
+        // Une partie a pu passer : on recharge pour refléter l'état réel.
+        onEnregistre();
+        toast.error(await messageErreur(reponses.find((r) => !r?.ok), t));
     }
 
     return (

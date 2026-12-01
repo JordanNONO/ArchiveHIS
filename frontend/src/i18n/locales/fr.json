@@ -2313,7 +2313,22 @@
     "pasLuiAide": "L'alerte est masquée pour ce matériel seulement. Elle reste retrouvable sous « Ce qui demande une action », pour la rétablir.",
     "erreurMotifRequis": "Indiquez un motif (3 caractères au moins).",
     "filtreEcheance": "Échéance du {{date}}",
-    "retirerFiltre": "Retirer le filtre"
+    "retirerFiltre": "Retirer le filtre",
+    "kickerNonRestitue": "Matériel non restitué",
+    "kickerLigneLibre": "Forfait payé pour rien",
+    "kickerEngagement": "Fin d'engagement",
+    "sortiLe": "Sorti des effectifs le {{date}}",
+    "libreDepuis": "Sans détenteur depuis le {{date}}",
+    "coutParMois": "{{cout}} / mois",
+    "coutMensuelTitre": "Coût mensuel du forfait",
+    "dejaPaye": "{{total}} déjà payés pour rien",
+    "engagementTitre": "{{operateur}} · échéance le {{date}}",
+    "engagementSous": "{{nombre}} ligne(s) · {{cout}} par mois — le bon moment pour renégocier ou résilier",
+    "dansJours": "dans {{jours}} j",
+    "alerteEngagementJoursTitre": "Jours avant la fin de l'engagement",
+    "actionsAlerte": "Autres actions",
+    "marquerRestitueObjet": "Marquer « {{objet}} » comme restitué",
+    "declarerPerduObjet": "Déclarer perdu : {{objet}}"
   },
   "bulletinPaie": {
     "aChoisir": "à choisir",
