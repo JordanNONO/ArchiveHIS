@@ -67,7 +67,8 @@ class AuthController extends Controller
     /** Les espaces proposés à l'ouverture du site (avant la connexion). */
     public function espaces()
     {
-        return response()->json(['espaces' => array_values(Espaces::tous())]);
+        // Public : jamais le nom des bases de données, seulement ce que la page de choix affiche.
+        return response()->json(['espaces' => array_values(array_map(fn ($e) => collect($e)->except('database')->all(), Espaces::tous()))]);
     }
 
     /**
