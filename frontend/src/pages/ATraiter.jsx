@@ -259,7 +259,7 @@ function ATraiter() {
     const filtreActif = filtre !== 'tous' || recherche !== '' || dossier !== '' || mien;
 
     return (
-        <div className='mx-auto flex w-full max-w-[1240px] flex-col px-4 pb-24 pt-6 sm:px-6'>
+        <div className='flex w-full flex-col px-4 pb-24 pt-6 sm:px-6 lg:px-8'>
             <header>
                 <h1 className='text-2xl font-semibold tracking-tight text-foreground'>{t('aTraiter.titre')}</h1>
                 <p className='mt-1 max-w-[70ch] text-sm text-muted-foreground'>{t('aTraiter.sousTitre')}</p>
