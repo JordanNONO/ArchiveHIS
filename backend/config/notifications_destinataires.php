@@ -44,7 +44,7 @@ return [
     'courrier' => [
         'libelle' => 'Courrier en retard',
         'description' => 'Courrier entrant toujours en attente (deadline dépassée ou 7 jours).',
-        'publics' => ['service', 'admins'],
+        'publics' => ['concernes', 'service', 'admins'],
         'secours' => [],
     ],
 
@@ -58,7 +58,7 @@ return [
     'document_relance' => [
         'libelle' => 'Relance d\'un document à valider',
         'description' => 'Relance manuelle (page « À traiter ») d\'un document qui attend une validation.',
-        'publics' => ['valideurs', 'admins'],
+        'publics' => ['concernes', 'valideurs', 'admins'],
         'secours' => [],
     ],
 

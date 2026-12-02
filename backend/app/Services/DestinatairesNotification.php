@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Http\Controllers\AppelTelephoniqueController;
 use App\Models\AppelTelephonique;
 use App\Models\DocumentArchive;
+use App\Models\Personnels;
 use App\Models\ServiceMetier;
 use App\Models\Utilisateurs;
 use Closure;
@@ -188,9 +189,36 @@ class DestinatairesNotification
         ];
     }
 
+    /**
+     * Les comptes « taggués » sur un document ou un courrier : la personne
+     * concernée choisie dans la liste, ou saisie à la main (personne concernée,
+     * destinataire d'un courrier) quand son prénom et son nom y figurent.
+     */
+    public function idsConcernesDocument(DocumentArchive $document): Collection
+    {
+        $ids = collect();
+        if ($document->personnel_concerne_id) {
+            $ids->push(Personnels::where('id', $document->personnel_concerne_id)->value('utilisateur_id'));
+        }
+        $textes = array_filter([$document->nom_personne_concernee, $document->destinataire_nom], fn ($t) => trim((string) $t) !== '');
+        if ($textes) {
+            $texte = ' ' . mb_strtolower(TelephonieAlertes::sansAccents(implode(' ', $textes))) . ' ';
+            foreach (Personnels::whereNotNull('utilisateur_id')->get(['utilisateur_id', 'prenom', 'nom']) as $p) {
+                $prenom = mb_strtolower(TelephonieAlertes::sansAccents($p->prenom));
+                $nom = mb_strtolower(TelephonieAlertes::sansAccents($p->nom));
+                if ($prenom !== '' && $nom !== '' && str_contains($texte, $prenom) && str_contains($texte, $nom)) {
+                    $ids->push($p->utilisateur_id);
+                }
+            }
+        }
+
+        return $ids->filter()->unique()->values();
+    }
+
     public function contexteDocument(DocumentArchive $document): array
     {
         return [
+            'concernes' => fn () => $this->idsConcernesDocument($document),
             'auteur' => [$document->utilisateur_id],
             'valideurs' => fn () => app(DocumentStatusService::class)->validateursDuService($document)->pluck('id'),
             'service' => fn () => $this->idsMembresService($document->categorieDocument?->service_metier_id),
@@ -201,6 +229,7 @@ class DestinatairesNotification
     public function contexteCourrier(DocumentArchive $document): array
     {
         return [
+            'concernes' => fn () => $this->idsConcernesDocument($document),
             'auteur' => [$document->utilisateur_id],
             'service' => fn () => $this->idsMembresService(ServiceMetier::where('code_service', 'ADMINISTRATIF')->value('id')),
         ];

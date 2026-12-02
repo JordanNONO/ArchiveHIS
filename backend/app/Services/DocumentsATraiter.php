@@ -97,17 +97,37 @@ class DocumentsATraiter
     }
 
     /**
-     * « Ce qui me concerne » : ce que j'ai déposé, et ce qui relève d'un
-     * service auquel j'appartiens (je suis donc l'un de ceux qui peuvent le
-     * traiter).
+     * « Ce qui me concerne » : ce que j'ai déposé, ce où je suis taggué comme
+     * personne concernée, et ce qui relève d'un service auquel j'appartiens
+     * (je suis donc l'un de ceux qui peuvent le traiter).
      */
     public function concerne($q, Utilisateurs $user): void
     {
         $services = $user->serviceMetierIds();
         $q->where(function ($w) use ($user, $services) {
             $w->where('document_archives.utilisateur_id', $user->id)
+                ->orWhere(fn ($t) => $this->taggueSur($t, $user))
                 ->orWhereHas('categorieDocument', fn ($c) => $c->whereIn('service_metier_id', $services));
         });
+    }
+
+    /**
+     * Je suis la personne concernée choisie dans la liste, ou mon prénom et mon
+     * nom figurent dans la personne concernée / le destinataire saisis à la main.
+     */
+    public function taggueSur($q, Utilisateurs $user): void
+    {
+        $personnels = $user->personnels()->get(['id', 'prenom', 'nom']);
+        $q->whereIn('document_archives.personnel_concerne_id', $personnels->pluck('id')->all() ?: [0]);
+        foreach ($personnels as $p) {
+            if (trim((string) $p->prenom) === '' || trim((string) $p->nom) === '') {
+                continue;
+            }
+            foreach (['nom_personne_concernee', 'destinataire_nom'] as $colonne) {
+                $q->orWhere(fn ($x) => $x->where("document_archives.$colonne", 'like', '%' . addcslashes(trim($p->prenom), '%_\\') . '%')
+                    ->where("document_archives.$colonne", 'like', '%' . addcslashes(trim($p->nom), '%_\\') . '%'));
+            }
+        }
     }
 
     /** Les compteurs de la page : tous, en retard, en attente, rejetés, jamais relancés, déjà relancés. */

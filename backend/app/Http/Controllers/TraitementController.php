@@ -171,14 +171,11 @@ class TraitementController extends Controller
             default => null,
         };
         if (!empty($v['mien'])) {
-            // Adressé à moi (le nom saisi à la main contient mon prénom et mon nom) ou enregistré par moi.
-            $noms = $this->nomsDe($u);
-            $liste->where(function ($w) use ($u, $noms) {
-                $w->where('utilisateur_id', $u->id);
-                foreach ($noms as [$prenom, $nom]) {
-                    $w->orWhere(fn ($x) => $x->where('destinataire_nom', 'like', '%' . addcslashes($prenom, '%_\\') . '%')
-                        ->where('destinataire_nom', 'like', '%' . addcslashes($nom, '%_\\') . '%'));
-                }
+            // Enregistré par moi, ou adressé à moi / où je suis taggué (personne
+            // concernée choisie, ou mon prénom et mon nom dans le nom saisi à la main).
+            $liste->where(function ($w) use ($u) {
+                $w->where('utilisateur_id', $u->id)
+                    ->orWhere(fn ($t) => $this->documents->taggueSur($t, $u));
             });
         }
         foreach (preg_split('/\s+/', trim((string) ($v['q'] ?? '')), -1, PREG_SPLIT_NO_EMPTY) as $mot) {
@@ -566,14 +563,6 @@ class TraitementController extends Controller
             'par_page' => $page->perPage(),
             'compteurs' => $compteurs,
         ];
-    }
-
-    /** [[prénom, nom], ...] des fiches du personnel de cet utilisateur. */
-    private function nomsDe(Utilisateurs $u): array
-    {
-        return $u->personnels()->get(['prenom', 'nom'])
-            ->filter(fn ($p) => trim((string) $p->prenom) !== '' && trim((string) $p->nom) !== '')
-            ->map(fn ($p) => [trim($p->prenom), trim($p->nom)])->values()->all();
     }
 
     /** Minuscules sans accents, pour chercher sans se soucier de la saisie. */
