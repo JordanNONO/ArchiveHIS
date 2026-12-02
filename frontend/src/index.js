@@ -5,7 +5,7 @@ import './i18n';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 import { initialiserInstallation } from './utils/installation';
-import { appliquerEspaceDuLien, installerEnTeteEspace } from './utils/espace';
+import { appliquerEspaceDuLien, effacerAncienChoixPermanent, installerEnTeteEspace } from './utils/espace';
 
 // Invitation « Ajouter à l'écran d'accueil » : à capter dès le chargement,
 // voir utils/installation.js.
@@ -43,6 +43,7 @@ if ('serviceWorker' in navigator) {
 const root = ReactDOM.createRoot(document.getElementById('root'));
 // Espaces (HisDocs, Perstidoc, AG Doc) : un lien reçu par e-mail ouvre le bon espace, et chaque
 // appel à l'API porte l'espace choisi (voir utils/espace.js).
+effacerAncienChoixPermanent();
 appliquerEspaceDuLien();
 installerEnTeteEspace();
 root.render(

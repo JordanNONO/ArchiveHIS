@@ -4,8 +4,9 @@ import { SERVER_URL } from '../api';
  * Les espaces (HisDocs, Perstidoc, AG Doc) : trois applications complètes sur le
  * même site, avec chacune ses comptes et ses documents.
  *
- * L'espace choisi à l'ouverture du site est retenu dans ce navigateur. Il est
- * envoyé au serveur avec chaque appel (en-tête X-Espace) tant qu'on n'est pas
+ * L'espace choisi n'est retenu que dans CET onglet (sessionStorage) : chaque
+ * nouvel onglet, et chaque retour après une déconnexion, repasse par l'écran de
+ * choix des trois espaces. Il est envoyé au serveur avec chaque appel (en-tête X-Espace) tant qu'on n'est pas
  * connecté ; une fois connecté, c'est le jeton de connexion qui le porte et qui
  * ne peut plus être modifié depuis le navigateur.
  */
@@ -13,14 +14,23 @@ import { SERVER_URL } from '../api';
 const CLE = 'espace';
 
 export function lireEspace() {
-    try { return window.localStorage.getItem(CLE) || null; } catch { return null; }
+    try { return window.sessionStorage.getItem(CLE) || null; } catch { return null; }
 }
 
 export function choisirEspace(code) {
-    try { window.localStorage.setItem(CLE, code); } catch { /* navigation privée : le choix sera à refaire */ }
+    try { window.sessionStorage.setItem(CLE, code); } catch { /* stockage bloqué : le choix sera à refaire */ }
 }
 
 export function oublierEspace() {
+    try { window.sessionStorage.removeItem(CLE); } catch { /* sans importance */ }
+}
+
+/**
+ * Avant, le choix était gardé pour toujours dans le navigateur (localStorage), ce
+ * qui sautait l'écran de choix dans tout nouvel onglet. On efface cet ancien
+ * choix pour que l'écran réapparaisse. À appeler au chargement.
+ */
+export function effacerAncienChoixPermanent() {
     try { window.localStorage.removeItem(CLE); } catch { /* sans importance */ }
 }
 
@@ -53,8 +63,9 @@ export function appliquerEspaceDuLien() {
     try { code = new URLSearchParams(window.location.search).get('espace'); } catch { return; }
     if (!code || !/^[a-z0-9_-]{1,40}$/.test(code)) return;
     if (code !== lireEspace()) {
-        choisirEspace(code);
+        // Session d'un autre espace : on la ferme AVANT de retenir l'espace du lien.
         try { window.sessionStorage.clear(); } catch { /* sans importance */ }
+        choisirEspace(code);
     }
     try {
         const adresse = new URL(window.location.href);
@@ -84,11 +95,10 @@ export async function changerEspaceConnecte(code) {
     });
     if (!res.ok) throw new Error(String(res.status));
     const { token } = await res.json();
-    choisirEspace(code);
-    sessionStorage.setItem('token', token);
-    // Les données en mémoire (compteurs, listes) appartiennent à l'ancien espace : on repart proprement.
-    const garde = sessionStorage.getItem('token');
+    // Les données en mémoire (compteurs, listes) appartiennent à l'ancien espace : on repart proprement,
+    // en ne gardant que le nouveau jeton et le nouvel espace.
     sessionStorage.clear();
-    sessionStorage.setItem('token', garde);
+    sessionStorage.setItem('token', token);
+    choisirEspace(code);
     window.location.assign('/');
 }

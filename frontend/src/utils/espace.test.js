@@ -1,4 +1,4 @@
-import { appliquerEspaceDuLien, chargerEspaces, choisirEspace, installerEnTeteEspace, lireEspace, oublierEspace } from './espace';
+import { appliquerEspaceDuLien, chargerEspaces, choisirEspace, effacerAncienChoixPermanent, installerEnTeteEspace, lireEspace, oublierEspace } from './espace';
 
 describe('espaces', () => {
     const fetchOrigine = window.fetch;
@@ -10,6 +10,19 @@ describe('espaces', () => {
         expect(lireEspace()).toBe('agdoc');
         oublierEspace();
         expect(lireEspace()).toBeNull();
+    });
+
+    test("le choix ne vaut que pour cet onglet : rien n'est gardé dans le navigateur", () => {
+        choisirEspace('perstidoc');
+        expect(sessionStorage.getItem('espace')).toBe('perstidoc');
+        expect(localStorage.getItem('espace')).toBeNull();
+    });
+
+    test("un ancien choix permanent est effacé et n'est plus lu", () => {
+        localStorage.setItem('espace', 'agdoc');
+        expect(lireEspace()).toBeNull();
+        effacerAncienChoixPermanent();
+        expect(localStorage.getItem('espace')).toBeNull();
     });
 
     test('chaque appel à l\'API porte l\'espace choisi, pas les autres adresses', async () => {
