@@ -723,7 +723,7 @@
   "login": {
     "descriptionEntreprise": "Häusliche Pflege, Kinderbetreuung, Unterstützung bei Behinderung und barrierefreier Transport in der Île-de-France.",
     "titre": "Willkommen zurück",
-    "sousTitre": "Melden Sie sich bei HIS Archives an, um fortzufahren.",
+    "sousTitre": "Melden Sie sich bei {{app}} an, um fortzufahren.",
     "email": "E-Mail",
     "motDePasse": "Passwort",
     "motDePasseOublie": "Passwort vergessen",
@@ -734,7 +734,7 @@
     "bienvenue": "Willkommen",
     "identifiantsIncorrects": "Falsche Anmeldedaten",
     "sessionExpireeTitre": "Sitzung zu Ihrer Sicherheit beendet",
-    "sessionExpireeMessage": "In HisDocs gab es 10 Minuten lang keine Aktivität. Geben Sie Ihr Passwort ein, um fortzufahren.",
+    "sessionExpireeMessage": "In {{app}} gab es 10 Minuten lang keine Aktivität. Geben Sie Ihr Passwort ein, um fortzufahren.",
     "titreReconnexion": "Erneut anmelden"
   },
   "inscription": {
@@ -1329,7 +1329,7 @@
     "nonSupprimes_other": "{{count}} Ordner konnten nicht gelöscht werden (gesperrt?)"
   },
   "onboarding": {
-    "titreTour": "Willkommen bei HisDocs",
+    "titreTour": "Willkommen bei {{app}}",
     "passer": "Überspringen",
     "suivant": "Weiter",
     "commencer": "Los geht’s",

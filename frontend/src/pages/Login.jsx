@@ -6,14 +6,13 @@ import { Link, useLocation } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { useTranslation } from 'react-i18next'
 import { loginAPI } from '../api/routes/auth'
-import hisLogo from '../assets/his-badge.png'
-import LogoSaisonnier from '../components/LogoSaisonnier'
+import { EnTeteMobileHis, PanneauMarqueHis } from '../components/MarqueHis'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import { demanderSplash, MODE_SPLASH_FIN } from '../utils/splash'
 import { deverrouillerAudio } from '../utils/sonSplash'
 import { EcranSplash } from '../components/accueil/SplashConnexion'
 import ChoixEspace from '../components/ChoixEspace'
-import { lireEspace, oublierEspace } from '../utils/espace'
+import { lireEspace, nomEspace, oublierEspace } from '../utils/espace'
 
 function Login() {
 	const { t } = useTranslation()
@@ -87,43 +86,11 @@ function Login() {
 			<div className='absolute top-4 right-4 z-10'>
 				<LanguageSwitcher variant='light' />
 			</div>
-			<div className='hidden lg:flex lg:w-1/2 relative flex-col items-center justify-center bg-gradient-to-b from-[#1B365D] to-[#0A0F16] p-12 overflow-hidden'>
-				{/* Même mesh animé que les wizards (animate-wizard-drift-a/b, définis
-				    globalement dans index.css/tailwind.config.js) — la page de
-				    connexion était le seul écran principal resté totalement statique. */}
-				<div className='absolute -top-24 -left-24 w-72 h-72 rounded-full bg-primary/30 blur-3xl animate-wizard-drift-a' />
-				<div className='absolute bottom-0 right-0 w-96 h-96 rounded-full bg-accent/10 blur-3xl animate-wizard-drift-b' />
-				<div className='relative flex flex-col items-center text-center gap-5 max-w-sm'>
-					<div className='relative'>
-						<div className='absolute inset-0 rounded-full bg-accent/25 blur-xl scale-125' />
-						<div className='relative w-28 h-28 rounded-full bg-white shadow-lg ring-4 ring-white/5'>
-							<img src={hisLogo} alt="Hetep Iaout Services" className='w-full h-full object-cover rounded-full' />
-							<LogoSaisonnier />
-						</div>
-					</div>
-					<div>
-						<h1 className='text-white text-xl font-semibold tracking-wide'>{t('commun.entreprise')}</h1>
-						<p className='text-white/40 text-sm mt-2 leading-relaxed'>
-							{t('login.descriptionEntreprise')}
-						</p>
-					</div>
-					<div className='h-px w-16 bg-white/10' />
-					<p className='text-white/30 text-xs italic'>{t('commun.slogan')}</p>
-				</div>
-			</div>
+			<PanneauMarqueHis />
 
 			<div className='flex flex-1 items-center justify-center px-5 py-10 sm:px-8'>
 				<div className='w-full max-w-sm'>
-					<div className='lg:hidden flex flex-col items-center gap-3 mb-8'>
-						<div className='relative w-16 h-16 rounded-full bg-primary/10 ring-1 ring-primary/15'>
-							<img src={hisLogo} alt="Hetep Iaout Services" className='w-full h-full object-cover rounded-full' />
-							<LogoSaisonnier />
-						</div>
-						<div className='text-center'>
-							<h1 className='text-foreground text-sm font-semibold'>{t('commun.entreprise')}</h1>
-							<p className='text-muted-foreground text-xs mt-0.5'>{t('commun.sousTitreArchive')}</p>
-						</div>
-					</div>
+					<EnTeteMobileHis />
 
 					{sessionExpiree && (
 						<div role='status' className='flex items-start gap-3 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3 mb-6'>
@@ -132,13 +99,13 @@ function Login() {
 							</span>
 							<div>
 								<p className='text-sm font-semibold text-foreground'>{t('login.sessionExpireeTitre')}</p>
-								<p className='text-xs text-muted-foreground mt-0.5 leading-relaxed'>{t('login.sessionExpireeMessage')}</p>
+								<p className='text-xs text-muted-foreground mt-0.5 leading-relaxed'>{t('login.sessionExpireeMessage', { app: nomEspace() })}</p>
 							</div>
 						</div>
 					)}
 
 					<h2 className='text-2xl font-semibold text-foreground'>{sessionExpiree ? t('login.titreReconnexion') : t('login.titre')}</h2>
-					<p className='text-sm text-muted-foreground mt-1.5 mb-8'>{t('login.sousTitre')}</p>
+					<p className='text-sm text-muted-foreground mt-1.5 mb-8'>{t('login.sousTitre', { app: nomEspace() })}</p>
 
 					<form onSubmit={handSubmit} className='flex flex-col gap-5'>
 						<div>

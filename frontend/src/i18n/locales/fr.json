@@ -723,7 +723,7 @@
   "login": {
     "descriptionEntreprise": "Aide à domicile, garde d'enfants, accompagnement du handicap et transport PMR en Île-de-France.",
     "titre": "Bon retour",
-    "sousTitre": "Connectez-vous à HIS Archivage pour continuer.",
+    "sousTitre": "Connectez-vous à {{app}} pour continuer.",
     "email": "Email",
     "motDePasse": "Mot de passe",
     "motDePasseOublie": "Mot de passe oublié",
@@ -734,7 +734,7 @@
     "bienvenue": "Bienvenue",
     "identifiantsIncorrects": "Information de connexion incorrect",
     "sessionExpireeTitre": "Session fermée pour votre sécurité",
-    "sessionExpireeMessage": "Vous n'avez rien fait sur HisDocs pendant 10 minutes. Entrez votre mot de passe pour reprendre.",
+    "sessionExpireeMessage": "Vous n'avez rien fait sur {{app}} pendant 10 minutes. Entrez votre mot de passe pour reprendre.",
     "titreReconnexion": "Se reconnecter"
   },
   "inscription": {
@@ -1329,7 +1329,7 @@
     "nonSupprimes_other": "{{count}} dossiers n'ont pas pu être supprimés (verrouillés ?)"
   },
   "onboarding": {
-    "titreTour": "Bienvenue sur HisDocs",
+    "titreTour": "Bienvenue sur {{app}}",
     "passer": "Passer",
     "suivant": "Suivant",
     "commencer": "Commencer",

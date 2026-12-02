@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { consommerSplash, terminerSplash, MODE_SPLASH_FIN } from '../../utils/splash'
 import { jouerSonSplash } from '../../utils/sonSplash'
+import { decouperNom, nomEspace } from '../../utils/espace'
 // Rond HIS seul, sans le texte « Hetep Iaout Services » qui déborde sur le
 // disque dans his-logo.png / his-badge.png.
 import monogrammeHis from '../../assets/his-monogramme.png'
@@ -40,7 +41,10 @@ export function EcranSplash({ fige = false, sortie = false, avecSon = true, onTe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fige])
 
-  const lettres = ['H', 'i', 's', 'D', 'o', 'c', 's']
+  // Le nom de l'application choisie (HisDocs, Perstidoc, AG Doc), la fin « Doc(s) » en or.
+  const nom = nomEspace()
+  const [debut, fin] = decouperNom(nom)
+  const lettres = [...debut, ...fin].map((l) => (l === ' ' ? ' ' : l))
 
   return (
     <div
@@ -57,9 +61,9 @@ export function EcranSplash({ fige = false, sortie = false, avecSon = true, onTe
         <svg className='hd-ring' viewBox='0 0 150 150'><circle cx='75' cy='75' r='70' /></svg>
       </div>
       <div className='hd-word'>
-        <h2 aria-label='HisDocs'>
+        <h2 aria-label={nom}>
           {lettres.map((l, i) => (
-            <span key={i} className={i >= 3 ? 'hd-or' : undefined} style={{ '--i': i }}>{l}</span>
+            <span key={i} className={i >= debut.length ? 'hd-or' : undefined} style={{ '--i': i }}>{l}</span>
           ))}
         </h2>
         <p>{t('onboarding.splashSlogan')}</p>

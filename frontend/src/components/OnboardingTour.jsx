@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuArrowRight } from 'react-icons/lu'
 import { splashEnCours, surFinSplash } from '../utils/splash'
+import { decouperNom, nomEspace } from '../utils/espace'
 import {
   IllusClassement, IllusScan, IllusSuivi, IllusRegroupement, IllusNotifications,
 } from './accueil/IllustrationsBienvenue'
@@ -32,6 +33,9 @@ function OnboardingTour({ profil = 'personnel', onTermine }) {
   const [pret, setPret] = useState(() => !splashEnCours())
   const departGlisser = useRef(null)
   const derniere = etape === illustrations.length - 1
+  // L'application choisie (HisDocs, Perstidoc, AG Doc), pas toujours HisDocs.
+  const nom = nomEspace()
+  const [debut, fin] = decouperNom(nom)
 
   useEffect(() => (pret ? undefined : surFinSplash(() => setPret(true))), [pret])
 
@@ -53,10 +57,10 @@ function OnboardingTour({ profil = 'personnel', onTermine }) {
   if (!pret) return null
 
   return (
-    <div className='hd-ob' role='dialog' aria-modal='true' aria-label={t('onboarding.titreTour')}>
+    <div className='hd-ob' role='dialog' aria-modal='true' aria-label={t('onboarding.titreTour', { app: nom })}>
       <div className='hd-col'>
         <div className='hd-top'>
-          <div className='hd-logo'><img src={monogrammeHis} alt='' /><span>His<span className='hd-or'>Docs</span></span></div>
+          <div className='hd-logo'><img src={monogrammeHis} alt='' /><span>{debut}<span className='hd-or'>{fin}</span></span></div>
           <button type='button' className='hd-passer' onClick={onTermine}>{t('onboarding.passer')}</button>
         </div>
 

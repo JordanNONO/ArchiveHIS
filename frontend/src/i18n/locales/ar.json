@@ -815,7 +815,7 @@
   "login": {
     "descriptionEntreprise": "مساعدة منزلية، رعاية أطفال، دعم ذوي الإعاقة، ونقل مهيأ في منطقة إيل دو فرانس.",
     "titre": "مرحبًا بعودتك",
-    "sousTitre": "سجّل الدخول إلى HIS Archives للمتابعة.",
+    "sousTitre": "سجّل الدخول إلى {{app}} للمتابعة.",
     "email": "البريد الإلكتروني",
     "motDePasse": "كلمة المرور",
     "motDePasseOublie": "نسيت كلمة المرور",
@@ -826,7 +826,7 @@
     "bienvenue": "مرحبًا بك",
     "identifiantsIncorrects": "بيانات تسجيل الدخول غير صحيحة",
     "sessionExpireeTitre": "أُغلقت الجلسة حفاظًا على أمانك",
-    "sessionExpireeMessage": "لم يكن هناك أي نشاط على HisDocs لمدة 10 دقائق. أدخل كلمة المرور للمتابعة.",
+    "sessionExpireeMessage": "لم يكن هناك أي نشاط على {{app}} لمدة 10 دقائق. أدخل كلمة المرور للمتابعة.",
     "titreReconnexion": "إعادة تسجيل الدخول"
   },
   "inscription": {
@@ -1477,7 +1477,7 @@
     "nonSupprimes_other": "تعذّر حذف {{count}} مجلد (مقفَل؟)"
   },
   "onboarding": {
-    "titreTour": "مرحبًا بك في HisDocs",
+    "titreTour": "مرحبًا بك في {{app}}",
     "passer": "تخطي",
     "suivant": "التالي",
     "commencer": "ابدأ",

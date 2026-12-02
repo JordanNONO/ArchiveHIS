@@ -1,4 +1,4 @@
-import { appliquerEspaceDuLien, chargerEspaces, choisirEspace, effacerAncienChoixPermanent, installerEnTeteEspace, lireEspace, oublierEspace } from './espace';
+import { appliquerEspaceDuLien, chargerEspaces, choisirEspace, decouperNom, effacerAncienChoixPermanent, nomEspace, installerEnTeteEspace, lireEspace, oublierEspace } from './espace';
 
 describe('espaces', () => {
     const fetchOrigine = window.fetch;
@@ -23,6 +23,22 @@ describe('espaces', () => {
         expect(lireEspace()).toBeNull();
         effacerAncienChoixPermanent();
         expect(localStorage.getItem('espace')).toBeNull();
+    });
+
+    test("le nom affiché suit l'application choisie, HisDocs par défaut", () => {
+        expect(nomEspace()).toBe('HisDocs');
+        choisirEspace('perstidoc', 'Perstidoc');
+        expect(nomEspace()).toBe('Perstidoc');
+        sessionStorage.removeItem('espace_nom');
+        choisirEspace('agdoc');
+        expect(nomEspace()).toBe('AG Doc');
+    });
+
+    test('la fin « Doc(s) » du nom est séparée pour être mise en or', () => {
+        expect(decouperNom('HisDocs')).toEqual(['His', 'Docs']);
+        expect(decouperNom('Perstidoc')).toEqual(['Persti', 'doc']);
+        expect(decouperNom('AG Doc')).toEqual(['AG ', 'Doc']);
+        expect(decouperNom('Autre')).toEqual(['Autre', '']);
     });
 
     test('chaque appel à l\'API porte l\'espace choisi, pas les autres adresses', async () => {

@@ -723,7 +723,7 @@
   "login": {
     "descriptionEntreprise": "Ayuda a domicilio, cuidado infantil, apoyo a la discapacidad y transporte adaptado en Isla de Francia.",
     "titre": "Bienvenido de nuevo",
-    "sousTitre": "Inicia sesión en HIS Archives para continuar.",
+    "sousTitre": "Inicia sesión en {{app}} para continuar.",
     "email": "Correo electrónico",
     "motDePasse": "Contraseña",
     "motDePasseOublie": "¿Olvidaste tu contraseña?",
@@ -734,7 +734,7 @@
     "bienvenue": "Bienvenido",
     "identifiantsIncorrects": "Datos de inicio de sesión incorrectos",
     "sessionExpireeTitre": "Sesión cerrada por su seguridad",
-    "sessionExpireeMessage": "No hubo actividad en HisDocs durante 10 minutos. Introduzca su contraseña para continuar.",
+    "sessionExpireeMessage": "No hubo actividad en {{app}} durante 10 minutos. Introduzca su contraseña para continuar.",
     "titreReconnexion": "Volver a conectarse"
   },
   "inscription": {
@@ -1329,7 +1329,7 @@
     "nonSupprimes_other": "{{count}} carpetas no se pudieron eliminar (¿bloqueadas?)"
   },
   "onboarding": {
-    "titreTour": "Bienvenido a HisDocs",
+    "titreTour": "Bienvenido a {{app}}",
     "passer": "Omitir",
     "suivant": "Siguiente",
     "commencer": "Empezar",

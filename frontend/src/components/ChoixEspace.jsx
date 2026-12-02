@@ -1,14 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuLoader2 } from 'react-icons/lu';
+import { LuChevronRight } from 'react-icons/lu';
 import { chargerEspaces, choisirEspace } from '../utils/espace';
 import hisLogo from '../assets/his-badge.png';
+import LanguageSwitcher from './LanguageSwitcher';
+import { EnTeteMobileHis, PanneauMarqueHis } from './MarqueHis';
 
 /**
- * Première chose vue en ouvrant le site : quel espace ouvrir (HisDocs,
- * Perstidoc, AG Doc). Chaque espace est une application complète, avec ses
- * propres comptes et ses propres documents ; le choix est retenu dans ce
- * navigateur (voir utils/espace.js).
+ * Première chose vue en ouvrant le site : quelle application ouvrir (HisDocs,
+ * Perstidoc, AG Doc). Même mise en page que la connexion qui suit (identité HIS
+ * à gauche, action à droite), pour que les deux étapes s'enchaînent sans saut.
+ * Chaque application est complète, avec ses propres comptes et documents ; le
+ * choix vaut pour cet onglet (voir utils/espace.js).
  *
  * `onChoisi(code)` : l'espace est retenu. `onIgnorer()` : le serveur ne propose
  * qu'un espace ou ne répond pas — on affiche la connexion habituelle.
@@ -28,34 +31,44 @@ function ChoixEspace({ onChoisi, onIgnorer }) {
         return () => { annule = true; };
     }, [onIgnorer]);
 
-    if (!espaces) {
-        return (
-            <div className='flex min-h-screen w-full items-center justify-center bg-gradient-to-b from-[#1B365D] to-[#0A0F16]'>
-                <LuLoader2 size={26} className='animate-spin text-white/60' aria-label={t('commun.chargement')} />
-            </div>
-        );
-    }
-
     return (
-        <div className='flex min-h-screen w-full flex-col items-center justify-center bg-gradient-to-b from-[#1B365D] to-[#0A0F16] px-5 py-12'>
-            <h1 className='text-center text-2xl font-semibold tracking-wide text-white sm:text-3xl' style={{ fontFamily: 'Georgia, serif' }}>{t('espaces.titre')}</h1>
-            <p className='mb-9 mt-2 max-w-md text-center text-sm text-white/60'>{t('espaces.sousTitre')}</p>
-            <div className='grid w-full max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3'>
-                {espaces.map((e) => (
-                    <button
-                        key={e.code}
-                        type='button'
-                        onClick={() => { choisirEspace(e.code); onChoisi(e.code); }}
-                        style={{ '--c': e.couleur }}
-                        className='group flex flex-col items-center gap-3 rounded-2xl border border-white/15 bg-white/5 px-4 py-6 text-white transition hover:-translate-y-0.5 hover:border-[var(--c)] hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60'
-                    >
-                        <span className='h-[74px] w-[74px] rounded-full bg-white ring-4 ring-white/10'>
-                            <img src={hisLogo} alt='' className='h-full w-full rounded-full object-cover' />
-                        </span>
-                        <span className='text-lg font-semibold' style={{ fontFamily: 'Georgia, serif' }}>{e.nom}</span>
-                        {e.sous_titre && <span className='text-xs text-white/55'>{e.sous_titre}</span>}
-                    </button>
-                ))}
+        <div className='min-h-screen w-full flex flex-col lg:flex-row bg-background relative'>
+            <div className='absolute top-4 right-4 z-10'>
+                <LanguageSwitcher variant='light' />
+            </div>
+            <PanneauMarqueHis />
+
+            <div className='flex flex-1 items-center justify-center px-5 py-10 sm:px-8'>
+                <div className='w-full max-w-sm'>
+                    <EnTeteMobileHis />
+
+                    <h2 className='text-2xl font-semibold text-foreground'>{t('espaces.titre')}</h2>
+                    <p className='text-sm text-muted-foreground mt-1.5 mb-8'>{t('espaces.sousTitre')}</p>
+
+                    {!espaces ? (
+                        <div className='space-y-3' role='status' aria-label={t('commun.chargement')}>
+                            {[0, 1, 2].map((i) => (
+                                <div key={i} className='h-[66px] rounded-xl border border-border bg-muted/40 animate-pulse' />
+                            ))}
+                        </div>
+                    ) : (
+                        <ul className='space-y-3'>
+                            {espaces.map((e) => (
+                                <li key={e.code}>
+                                    <button
+                                        type='button'
+                                        onClick={() => { choisirEspace(e.code, e.nom); onChoisi(e.code); }}
+                                        className='group flex w-full items-center gap-3.5 rounded-xl border border-border bg-card px-4 py-3 text-left transition-colors hover:border-primary/40 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30'
+                                    >
+                                        <img src={hisLogo} alt='' className='h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-border' />
+                                        <span className='flex-1 text-base font-semibold text-foreground'>{e.nom}</span>
+                                        <LuChevronRight size={18} aria-hidden='true' className='shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary' />
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
             </div>
         </div>
     );

@@ -20,8 +20,10 @@ describe('choix de l\'espace', () => {
         jest.spyOn(espace, 'chargerEspaces').mockResolvedValue(ESPACES);
         const onChoisi = jest.fn();
         render(<ChoixEspace onChoisi={onChoisi} onIgnorer={jest.fn()} />);
-        expect(await screen.findByText('Choisissez votre espace')).toBeInTheDocument();
-        expect(screen.getByText('HisDocs')).toBeInTheDocument();
+        expect(screen.getByText('Choisissez votre espace')).toBeInTheDocument();
+        expect(screen.getByRole('status')).toBeInTheDocument();
+        expect(await screen.findByText('HisDocs')).toBeInTheDocument();
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
         expect(screen.getByText('Perstidoc')).toBeInTheDocument();
         fireEvent.click(screen.getByText('AG Doc'));
         expect(onChoisi).toHaveBeenCalledWith('agdoc');

@@ -12,17 +12,41 @@ import { SERVER_URL } from '../api';
  */
 
 const CLE = 'espace';
+const CLE_NOM = 'espace_nom';
+
+/** Noms connus, pour un espace ouvert par un lien (?espace=) sans passer par l'écran de choix. */
+const NOMS = { his: 'HisDocs', perstidoc: 'Perstidoc', agdoc: 'AG Doc' };
 
 export function lireEspace() {
     try { return window.sessionStorage.getItem(CLE) || null; } catch { return null; }
 }
 
-export function choisirEspace(code) {
-    try { window.sessionStorage.setItem(CLE, code); } catch { /* stockage bloqué : le choix sera à refaire */ }
+export function choisirEspace(code, nom) {
+    try {
+        window.sessionStorage.setItem(CLE, code);
+        if (nom) window.sessionStorage.setItem(CLE_NOM, nom); else window.sessionStorage.removeItem(CLE_NOM);
+    } catch { /* stockage bloqué : le choix sera à refaire */ }
 }
 
 export function oublierEspace() {
-    try { window.sessionStorage.removeItem(CLE); } catch { /* sans importance */ }
+    try { window.sessionStorage.removeItem(CLE); window.sessionStorage.removeItem(CLE_NOM); } catch { /* sans importance */ }
+}
+
+/**
+ * Le nom de l'application ouverte (HisDocs, Perstidoc, AG Doc), affiché sur la
+ * connexion, l'écran de démarrage et le tour de bienvenue. HisDocs par défaut.
+ */
+export function nomEspace() {
+    let nom = null;
+    let code = null;
+    try { nom = window.sessionStorage.getItem(CLE_NOM); code = window.sessionStorage.getItem(CLE); } catch { /* rien */ }
+    return nom || NOMS[code] || NOMS.his;
+}
+
+/** « HisDocs » → ['His', 'Docs'] : la fin « Doc(s) » est en or, comme le logo d'origine. */
+export function decouperNom(nom) {
+    const m = /^(.*?)(docs?)$/i.exec(nom || '');
+    return m && m[1] ? [m[1], m[2]] : [nom || '', ''];
 }
 
 /**
@@ -94,11 +118,11 @@ export async function changerEspaceConnecte(code) {
         body: JSON.stringify({ espace: code }),
     });
     if (!res.ok) throw new Error(String(res.status));
-    const { token } = await res.json();
+    const { token, espace } = await res.json();
     // Les données en mémoire (compteurs, listes) appartiennent à l'ancien espace : on repart proprement,
     // en ne gardant que le nouveau jeton et le nouvel espace.
     sessionStorage.clear();
     sessionStorage.setItem('token', token);
-    choisirEspace(code);
+    choisirEspace(code, espace?.nom);
     window.location.assign('/');
 }

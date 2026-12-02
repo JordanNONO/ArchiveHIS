@@ -723,7 +723,7 @@
   "login": {
     "descriptionEntreprise": "Home care, childcare, disability support and accessible transport across the Île-de-France region.",
     "titre": "Welcome back",
-    "sousTitre": "Sign in to HIS Archiving to continue.",
+    "sousTitre": "Sign in to {{app}} to continue.",
     "email": "Email",
     "motDePasse": "Password",
     "motDePasseOublie": "Forgot password",
@@ -734,7 +734,7 @@
     "bienvenue": "Welcome",
     "identifiantsIncorrects": "Incorrect sign-in details",
     "sessionExpireeTitre": "Session closed for your security",
-    "sessionExpireeMessage": "There was no activity on HisDocs for 10 minutes. Enter your password to continue.",
+    "sessionExpireeMessage": "There was no activity on {{app}} for 10 minutes. Enter your password to continue.",
     "titreReconnexion": "Sign in again"
   },
   "inscription": {
@@ -1329,7 +1329,7 @@
     "nonSupprimes_other": "{{count}} folders could not be deleted (locked?)"
   },
   "onboarding": {
-    "titreTour": "Welcome to HisDocs",
+    "titreTour": "Welcome to {{app}}",
     "passer": "Skip",
     "suivant": "Next",
     "commencer": "Get started",
