@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Model;
  */
 class RelanceTraitement extends Model
 {
-    use \App\Models\Concerns\AppartientAEspace;
     protected $table = 'relances_traitement';
 
     public const MODE_AUTOMATIQUE = 'automatique';

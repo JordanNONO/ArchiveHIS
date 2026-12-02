@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Str;
 
-return [
+$config = [
 
     /*
     |--------------------------------------------------------------------------
@@ -175,3 +175,16 @@ return [
     ],
 
 ];
+
+// « central » : la base d'origine (HisDocs), jamais basculée. Elle porte ce qui est commun
+// aux trois espaces — file d'attente des tâches, échecs, cache — pour qu'un seul worker serve tout.
+// « espace_* » : une connexion par base d'espace, utilisée par la sauvegarde (voir config/backup.php).
+$modele = $config['connections'][$config['default']] ?? [];
+$config['connections']['central'] = $modele;
+foreach (['perstidoc' => 'ESPACE_PERSTIDOC_DB', 'agdoc' => 'ESPACE_AGDOC_DB'] as $code => $variable) {
+    if (env($variable) && isset($modele['database'])) {
+        $config['connections']["espace_{$code}"] = array_merge($modele, ['database' => env($variable)]);
+    }
+}
+
+return $config;

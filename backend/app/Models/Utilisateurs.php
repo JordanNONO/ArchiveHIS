@@ -10,14 +10,6 @@ use Tymon\JWTAuth\Contracts\JWTSubject;
 
 class Utilisateurs extends Authenticatable implements JWTSubject
 {
-    use \App\Models\Concerns\AppartientAEspace;
-
-    /** Les comptes des Super Administrateurs n'ont pas d'espace : ils sont visibles dans chacun. */
-    public static function espaceGlobalAutorise(): bool
-    {
-        return true;
-    }
-
     use HasFactory, Notifiable, HasApiTokens;
 
     protected $table = 'utilisateurs';

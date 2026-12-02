@@ -14,14 +14,6 @@ import hisLogo from '../assets/his-badge.png';
  * qu'un espace ou ne répond pas — on affiche la connexion habituelle.
  */
 
-const fonce = (hex) => {
-    const m = /^#([0-9a-f]{6})$/i.exec(hex || '');
-    if (!m) return '#14284a';
-    const n = parseInt(m[1], 16);
-    const c = (v) => Math.max(0, Math.round(v * 0.72)).toString(16).padStart(2, '0');
-    return `#${c(n >> 16)}${c((n >> 8) & 255)}${c(n & 255)}`;
-};
-
 function ChoixEspace({ onChoisi, onIgnorer }) {
     const { t } = useTranslation();
     const [espaces, setEspaces] = useState(null);
@@ -57,17 +49,9 @@ function ChoixEspace({ onChoisi, onIgnorer }) {
                         style={{ '--c': e.couleur }}
                         className='group flex flex-col items-center gap-3 rounded-2xl border border-white/15 bg-white/5 px-4 py-6 text-white transition hover:-translate-y-0.5 hover:border-[var(--c)] hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60'
                     >
-                        {e.code === 'his' ? (
-                            <span className='h-[74px] w-[74px] rounded-full bg-white ring-4 ring-white/10'>
-                                <img src={hisLogo} alt='' className='h-full w-full rounded-full object-cover' />
-                            </span>
-                        ) : (
-                            <span
-                                aria-hidden='true'
-                                className='flex h-[74px] w-[74px] items-center justify-center rounded-full text-3xl italic text-white ring-4 ring-white/10'
-                                style={{ fontFamily: 'Georgia, serif', fontWeight: 600, background: `linear-gradient(135deg, ${e.couleur}, ${fonce(e.couleur)})` }}
-                            >{e.sigle}</span>
-                        )}
+                        <span className='h-[74px] w-[74px] rounded-full bg-white ring-4 ring-white/10'>
+                            <img src={hisLogo} alt='' className='h-full w-full rounded-full object-cover' />
+                        </span>
                         <span className='text-lg font-semibold' style={{ fontFamily: 'Georgia, serif' }}>{e.nom}</span>
                         {e.sous_titre && <span className='text-xs text-white/55'>{e.sous_titre}</span>}
                     </button>

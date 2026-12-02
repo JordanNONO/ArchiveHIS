@@ -15,7 +15,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class PaiDossier extends Model
 {
-    use \App\Models\Concerns\AppartientAEspace;
     protected $fillable = [
         'titre',
         'personnel_concerne_id',

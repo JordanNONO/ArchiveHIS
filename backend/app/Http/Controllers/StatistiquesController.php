@@ -291,7 +291,6 @@ class StatistiquesController extends Controller
         $depuis = now()->subMonths(3);
 
         $requete = HistoriqueStatut::join('document_archives', 'document_archives.id', '=', 'historique_statuts.document_archive_id')
-            ->where('document_archives.espace_id', \App\Support\Espaces::courant())
             ->where('historique_statuts.nouveau_statut', StatutDocument::VALIDE_ET_TRAITE->value)
             ->where('historique_statuts.date_changement', '>=', $depuis)
             ->whereNull('document_archives.deleted_at');
@@ -499,7 +498,6 @@ class StatistiquesController extends Controller
             ->join('utilisateurs', 'utilisateurs.id', '=', 'role_user.utilisateur_id')
             ->whereNotIn('roles.nom', self::ROLES_EXCLUS_PERSONNEL)
             ->where('utilisateurs.mail', '!=', self::MAIL_COMPTE_SERVICE_API)
-            ->where(fn ($q) => $q->where('utilisateurs.espace_id', \App\Support\Espaces::courant())->orWhereNull('utilisateurs.espace_id'))
             ->select('roles.nom', DB::raw('count(distinct role_user.utilisateur_id) as total'))
             ->groupBy('roles.nom')
             ->orderByDesc('total')
@@ -513,7 +511,6 @@ class StatistiquesController extends Controller
             ->join('services_metier', 'services_metier.id', '=', 'roles.service_metier_id')
             ->whereNotIn('roles.nom', self::ROLES_EXCLUS_PERSONNEL)
             ->where('utilisateurs.mail', '!=', self::MAIL_COMPTE_SERVICE_API)
-            ->where(fn ($q) => $q->where('utilisateurs.espace_id', \App\Support\Espaces::courant())->orWhereNull('utilisateurs.espace_id'))
             ->select('services_metier.nom_service', DB::raw('count(distinct role_user.utilisateur_id) as total'))
             ->groupBy('services_metier.nom_service')
             ->orderByDesc('total')

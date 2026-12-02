@@ -9,7 +9,6 @@ use Illuminate\Support\Str;
 
 class Share extends Model
 {
-    use \App\Models\Concerns\AppartientAEspace;
     use HasFactory;
 
     private const DUREE_LIEN_JOURS = 7;

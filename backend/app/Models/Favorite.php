@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class Favorite extends Model
 {
-    use \App\Models\Concerns\AppartientAEspace;
     use HasFactory;
 
     protected $fillable = [

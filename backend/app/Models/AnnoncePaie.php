@@ -17,7 +17,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class AnnoncePaie extends Model
 {
-    use \App\Models\Concerns\AppartientAEspace;
     use HasFactory;
 
     protected $table = 'annonces_paie';

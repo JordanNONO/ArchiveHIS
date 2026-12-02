@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Personnels;
+use App\Models\Utilisateurs;
 use App\Support\Espaces;
 use App\Support\MotDePasse;
 use Illuminate\Support\Facades\Hash;
@@ -80,13 +81,25 @@ class AuthController extends Controller
         if (!$utilisateur->estSuperAdministrateur()) {
             return response()->json(['message' => 'Votre compte appartient à un seul espace.'], 403);
         }
+        // Chaque espace a sa base : le compte d'un autre espace est celui du Super Administrateur
+        // qui porte le MÊME e-mail dans cette base (créé par espaces:initialiser).
+        $mail = $utilisateur->mail;
+        $avant = Espaces::courant();
         Espaces::activerParCode($v['espace']);
         if (Espaces::code() !== $v['espace']) {
+            Espaces::activerParId($avant);
+
             return response()->json(['message' => 'Espace inconnu.'], 404);
+        }
+        $cible = Utilisateurs::where('mail', $mail)->first();
+        if (!$cible || !$cible->estSuperAdministrateur()) {
+            Espaces::activerParId($avant);
+
+            return response()->json(['message' => "Votre compte n'existe pas dans cet espace."], 403);
         }
 
         return response()->json([
-            'token' => JWTAuth::claims(['espace' => Espaces::code()])->fromUser($utilisateur),
+            'token' => JWTAuth::claims(['espace' => Espaces::code()])->fromUser($cible),
             'espace' => Espaces::tous()[Espaces::courant()],
         ]);
     }

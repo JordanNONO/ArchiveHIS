@@ -13,7 +13,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class TelephonieRemise extends Model
 {
-    use \App\Models\Concerns\AppartientAEspace;
     use HasFactory, SoftDeletes;
 
     protected $table = 'telephonie_remises';

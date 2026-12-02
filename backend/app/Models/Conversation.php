@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class Conversation extends Model
 {
-    use \App\Models\Concerns\AppartientAEspace;
     public function utilisateurs()
     {
         return $this->belongsToMany(Utilisateurs::class, 'conversation_utilisateur', 'conversation_id', 'utilisateur_id')

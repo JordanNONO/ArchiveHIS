@@ -77,9 +77,12 @@ return [
              *
              * For a complete list of available customization options, see https://github.com/spatie/db-dumper
              */
-            'databases' => [
-                env('DB_CONNECTION', 'mysql'),
-            ],
+            // La base d'origine (HisDocs) + celle de chaque espace renseigné dans le .env.
+            'databases' => array_values(array_filter([
+                'central',
+                env('ESPACE_PERSTIDOC_DB') ? 'espace_perstidoc' : null,
+                env('ESPACE_AGDOC_DB') ? 'espace_agdoc' : null,
+            ])),
         ],
 
         /*

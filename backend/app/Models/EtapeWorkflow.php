@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class EtapeWorkflow extends Model
 {
-    use \App\Models\Concerns\AppartientAEspace;
     use HasFactory;
 
     protected $table = 'etapes_workflow';

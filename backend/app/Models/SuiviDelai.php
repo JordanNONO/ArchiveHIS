@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class SuiviDelai extends Model
 {
-    use \App\Models\Concerns\AppartientAEspace;
     use HasFactory;
 
     protected $table = 'suivis_delais';

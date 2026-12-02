@@ -36,7 +36,6 @@ use Illuminate\Database\Eloquent\Model;
  */
 class FluctuationRh extends Model
 {
-    use \App\Models\Concerns\AppartientAEspace;
     protected $table = 'fluctuations_rh';
 
     public const SECTIONS = ['entree', 'stagiaire', 'sortie', 'absence', 'avenant', 'conge', 'ferie', 'acompte', 'retenue', 'formation', 'discipline'];

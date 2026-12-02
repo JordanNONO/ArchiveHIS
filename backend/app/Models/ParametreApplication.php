@@ -13,7 +13,6 @@ use Illuminate\Database\Eloquent\Model;
  */
 class ParametreApplication extends Model
 {
-    use \App\Models\Concerns\AppartientAEspace;
     use HasFactory;
 
     protected $table = 'parametres_application';

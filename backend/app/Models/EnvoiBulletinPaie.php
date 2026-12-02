@@ -11,7 +11,6 @@ use Illuminate\Database\Eloquent\Model;
  */
 class EnvoiBulletinPaie extends Model
 {
-    use \App\Models\Concerns\AppartientAEspace;
     use HasFactory;
 
     protected $table = 'envois_bulletins_paie';

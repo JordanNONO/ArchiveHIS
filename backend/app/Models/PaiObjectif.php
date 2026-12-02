@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PaiObjectif extends Model
 {
-    use \App\Models\Concerns\AppartientAEspace;
     /** Délai entre la première alerte de retard et l'escalade vers l'administration. */
     public const JOURS_AVANT_ESCALADE = 7;
 
