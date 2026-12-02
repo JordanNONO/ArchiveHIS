@@ -602,6 +602,12 @@ class DocumentController extends Controller
             DB::beginTransaction();
             $document = DocumentArchive::create($data);
 
+            // Les personnes précises prévenues sont gardées : elles retrouvent
+            // ce document dans « Ce qui me concerne » (page À traiter).
+            if (!empty($destinatairesIds)) {
+                $document->destinataires()->sync($destinatairesIds);
+            }
+
             // Fichiers supplémentaires (voir la règle 'pieces_jointes' plus haut) —
             // même dossier que le fichier principal, mais préfixés par leur
             // position pour ne jamais entrer en collision entre eux ni avec lui.

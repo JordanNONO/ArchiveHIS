@@ -173,6 +173,12 @@ class DocumentArchive extends Model
         return $this->belongsTo(Personnels::class, 'personnel_concerne_id');
     }
 
+    /** Les personnes précises « prévenues » au dépôt (voir la migration document_destinataires). */
+    public function destinataires()
+    {
+        return $this->belongsToMany(Utilisateurs::class, 'document_destinataires', 'document_archive_id', 'utilisateur_id')->withTimestamps();
+    }
+
     /**
      * Nom à afficher pour la personne concernée : la fiche Personnel liée si elle
      * existe, sinon le nom libre saisi (ex: candidat sans compte).

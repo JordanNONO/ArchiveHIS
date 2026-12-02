@@ -119,6 +119,10 @@ class DocumentsATraiter
     {
         $personnels = $user->personnels()->get(['id', 'prenom', 'nom']);
         $q->whereIn('document_archives.personnel_concerne_id', $personnels->pluck('id')->all() ?: [0]);
+        // Prévenu au dépôt (« Prévenir » : personnes précises).
+        $q->orWhereExists(fn ($s) => $s->select(DB::raw(1))->from('document_destinataires')
+            ->whereColumn('document_destinataires.document_archive_id', 'document_archives.id')
+            ->where('document_destinataires.utilisateur_id', $user->id));
         foreach ($personnels as $p) {
             if (trim((string) $p->prenom) === '' || trim((string) $p->nom) === '') {
                 continue;

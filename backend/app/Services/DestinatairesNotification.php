@@ -196,7 +196,7 @@ class DestinatairesNotification
      */
     public function idsConcernesDocument(DocumentArchive $document): Collection
     {
-        $ids = collect();
+        $ids = $document->destinataires()->pluck('utilisateurs.id');
         if ($document->personnel_concerne_id) {
             $ids->push(Personnels::where('id', $document->personnel_concerne_id)->value('utilisateur_id'));
         }
