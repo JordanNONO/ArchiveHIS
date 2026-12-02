@@ -2135,80 +2135,39 @@ class DocumentController extends Controller
         ], 200);
     }
 
-    /** Jours d'attente au-delà desquels un document en attente est « en retard ». */
-    private const JOURS_ATTENTE_RETARD = 7;
-
     /**
-     * La liste COMPLÈTE de ce que compte « N à traiter » (barre du haut, carte
-     * de l'accueil, Mes tâches) — demande explicite 2026-12-01. Le panneau de
-     * l'accueil (aTraiter) n'en montre que 5 par catégorie, aucun écran ne
-     * montrait les N documents.
+     * La liste COMPLÈTE de ce que compte « N à traiter » pour les documents —
+     * famille « Documents » de la page « À traiter ». Le périmètre et la règle
+     * « en retard » sont dans DocumentsATraiter (partagés avec les compteurs) ;
+     * le panneau de l'accueil (aTraiter) n'en montre que 5 par catégorie.
      *
-     * Même périmètre que le compteur (CategorieController::index) : statuts des
-     * groupes « attention » (rejeté, expiré) et « en_cours » (soumis, transmis,
-     * en cours de traitement), même règle de visibilité, documents d'un dossier
-     * existant. « Tous » retombe donc sur le même nombre.
-     *
-     * « En retard » = un document EN ATTENTE depuis 7 jours ou plus, OU dont le
-     * délai de traitement posé à l'archivage est dépassé. C'est un filtre qui
-     * recoupe « en attente », pas une troisième famille.
-     *
-     * Les compteurs des filtres et la liste des dossiers portent sur tout le
-     * périmètre, pas sur la recherche en cours : ils servent à choisir, pas à
-     * décrire le résultat.
+     * `filtre` : tous | retard | attente | rejetes | jamais (jamais relancé) |
+     * relance (déjà relancé). Les compteurs et la liste des dossiers portent
+     * sur tout le périmètre, pas sur la recherche en cours : ils servent à
+     * choisir, pas à décrire le résultat.
      */
-    public function aTraiterListe(Request $request)
+    public function aTraiterListe(Request $request, \App\Services\DocumentsATraiter $perimetre)
     {
         $valide = $request->validate([
-            'filtre' => 'nullable|in:tous,retard,attente,rejetes',
+            'filtre' => 'nullable|in:tous,retard,attente,rejetes,jamais,relance',
             'q' => 'nullable|string|max:120',
             'dossier' => 'nullable|integer|min:1',
-            'tri' => 'nullable|in:ancien,recent',
+            // « ancien » / « recent » : anciens noms, gardés ; sinon une colonne + un sens.
+            'tri' => 'nullable|in:ancien,recent,h,titre,statut,ech,auteur',
+            'sens' => 'nullable|in:asc,desc',
+            'mien' => 'nullable|boolean',
             'page' => 'nullable|integer|min:1',
         ]);
 
         $user = auth('api')->user();
         $filtre = $valide['filtre'] ?? 'tous';
-        $tri = $valide['tri'] ?? 'ancien';
-        $enAttente = StatutDocument::parGroupe('en_cours');
-        $rejetes = StatutDocument::parGroupe('attention');
-        $depuisSql = 'COALESCE(derniers.derniere_date, document_archives.created_at)';
-        $seuilAttente = now()->subDays(self::JOURS_ATTENTE_RETARD);
+        $depuisSql = \App\Services\DocumentsATraiter::DEPUIS_SQL;
+        $seuilAttente = now()->subDays(\App\Services\DocumentsATraiter::JOURS_ATTENTE_RETARD);
+        $enAttente = $perimetre->enAttente();
 
-        $dernierChangement = HistoriqueStatut::selectRaw('document_archive_id, MAX(date_changement) as derniere_date')
-            ->where('type_evenement', 'statut')
-            ->groupBy('document_archive_id');
+        $compteurs = $perimetre->compteurs($user);
 
-        // Le périmètre, sans aucun filtre : sert aux compteurs et à la liste.
-        $perimetre = function () use ($user, $enAttente, $rejetes, $dernierChangement) {
-            $q = DocumentArchive::query()
-                ->whereIn('document_archives.status_doc', array_merge($enAttente, $rejetes))
-                ->whereHas('categorieDocument')
-                ->leftJoinSub($dernierChangement, 'derniers', 'document_archives.id', '=', 'derniers.document_archive_id');
-            $this->restreindreParVisibilite($q, $user);
-
-            return $q;
-        };
-
-        $enRetard = function ($q) use ($enAttente, $depuisSql, $seuilAttente) {
-            $q->whereIn('document_archives.status_doc', $enAttente)
-                ->where(function ($w) use ($depuisSql, $seuilAttente) {
-                    $w->whereRaw("{$depuisSql} <= ?", [$seuilAttente->toDateTimeString()])
-                        ->orWhere(function ($e) {
-                            $e->whereNotNull('document_archives.echeance_traitement_le')
-                                ->whereDate('document_archives.echeance_traitement_le', '<', now()->toDateString());
-                        });
-                });
-        };
-
-        $compteurs = [
-            'tous' => $perimetre()->count(),
-            'attente' => $perimetre()->whereIn('document_archives.status_doc', $enAttente)->count(),
-            'rejetes' => $perimetre()->whereIn('document_archives.status_doc', $rejetes)->count(),
-            'retard' => $perimetre()->where($enRetard)->count(),
-        ];
-
-        $parDossier = $perimetre()
+        $parDossier = $perimetre->perimetre($user)
             ->select('document_archives.categorie_id', DB::raw('count(*) as total'))
             ->groupBy('document_archives.categorie_id')
             ->pluck('total', 'categorie_id');
@@ -2218,15 +2177,20 @@ class DocumentController extends Controller
             ->sortBy('nom', SORT_NATURAL | SORT_FLAG_CASE)
             ->values();
 
-        $liste = $perimetre();
+        $liste = $perimetre->perimetre($user);
         match ($filtre) {
-            'retard' => $liste->where($enRetard),
+            'retard' => $liste->where($perimetre->enRetard()),
             'attente' => $liste->whereIn('document_archives.status_doc', $enAttente),
-            'rejetes' => $liste->whereIn('document_archives.status_doc', $rejetes),
+            'rejetes' => $liste->whereIn('document_archives.status_doc', $perimetre->rejetes()),
+            'jamais' => $liste->whereIn('document_archives.status_doc', $enAttente)->where(fn ($q) => $perimetre->jamaisRelance($q)),
+            'relance' => $liste->whereIn('document_archives.status_doc', $enAttente)->where(fn ($q) => $perimetre->dejaRelance($q)),
             default => null,
         };
         if (!empty($valide['dossier'])) {
             $liste->where('document_archives.categorie_id', $valide['dossier']);
+        }
+        if (!empty($valide['mien'])) {
+            $perimetre->concerne($liste, $user);
         }
         // Chaque mot doit se retrouver quelque part (titre, auteur, référence,
         // dossier, type) : « facture dupont » trouve un titre qui contient les deux.
@@ -2241,32 +2205,63 @@ class DocumentController extends Controller
             });
         }
 
+        // Tri : « h » = depuis combien de temps — le plus ancien dépôt (date la
+        // plus petite) est celui qui attend le plus longtemps.
+        $tri = $valide['tri'] ?? 'ancien';
+        $sens = $valide['sens'] ?? null;
+        if ($tri === 'ancien') {
+            [$tri, $sens] = ['h', 'desc'];
+        } elseif ($tri === 'recent') {
+            [$tri, $sens] = ['h', 'asc'];
+        }
+        $sens ??= $tri === 'h' ? 'desc' : 'asc';
+        $dir = $sens === 'asc' ? 'asc' : 'desc';
+        match ($tri) {
+            'titre' => $liste->orderBy('document_archives.titre_document', $dir),
+            'statut' => $liste->orderBy('document_archives.status_doc', $dir),
+            'auteur' => $liste->orderBy('document_archives.auteur', $dir),
+            'ech' => $liste->orderByRaw('(document_archives.echeance_traitement_le IS NULL) asc')->orderBy('document_archives.echeance_traitement_le', $dir),
+            default => $liste->orderByRaw($depuisSql . ($dir === 'desc' ? ' asc' : ' desc')),
+        };
+
         $page = $liste
-            ->with(['categorieDocument:id,libelle_cat,libelle_cat_en', 'typeDocument:id,libelle,libelle_en'])
+            ->with(['categorieDocument:id,libelle_cat,libelle_cat_en,service_metier_id', 'categorieDocument.serviceMetier:id,nom_service', 'typeDocument:id,libelle,libelle_en'])
             ->select('document_archives.*', DB::raw("{$depuisSql} as depuis"))
-            ->orderByRaw($depuisSql . ($tri === 'ancien' ? ' asc' : ' desc'))
             ->orderBy('document_archives.id')
             ->paginate(20, ['*'], 'page', (int) ($valide['page'] ?? 1));
 
-        $documents = $page->getCollection()->map(function ($d) use ($enAttente, $seuilAttente) {
+        $relances = \App\Services\JournalRelances::pour('document', $page->getCollection());
+
+        $documents = $page->getCollection()->map(function ($d) use ($enAttente, $seuilAttente, $relances) {
             $depuis = \Carbon\Carbon::parse($d->depuis);
-            $attente = in_array($d->status_doc instanceof \BackedEnum ? $d->status_doc->value : $d->status_doc, $enAttente, true);
+            $statut = $d->status_doc instanceof \BackedEnum ? $d->status_doc->value : $d->status_doc;
+            $attente = in_array($statut, $enAttente, true);
             $echeance = $d->echeance_traitement_le;
             $delaiDepasse = $attente && $echeance && $echeance->lt(now()->startOfDay());
+            $heures = max(0, (int) $depuis->diffInHours(now()));
 
             return [
                 'id' => $d->id,
+                'famille' => 'documents',
+                // Un courrier est aussi un document (il suit le même circuit de statuts) :
+                // il apparaît ici ET dans l'onglet Courriers — le repère évite la confusion.
+                'courrier' => !empty($d->sens_courrier),
                 'titre' => $d->titre_document,
                 'extension' => pathinfo($d->chemin_stockage_serveur ?? $d->nom_fichier_original ?? '', PATHINFO_EXTENSION),
                 'auteur' => $d->auteur,
-                'statut' => $d->status_doc instanceof \BackedEnum ? $d->status_doc->value : $d->status_doc,
+                'statut' => $statut,
                 'attente' => $attente,
-                'jours' => max(0, (int) $depuis->diffInDays(now())),
+                'heures' => $heures,
+                'jours' => intdiv($heures, 24),
+                'depuis' => $depuis->toIso8601String(),
                 'echeance' => $echeance?->toDateString(),
                 'delai_depasse' => (bool) $delaiDepasse,
                 'en_retard' => $attente && ($depuis->lte($seuilAttente) || $delaiDepasse),
                 'dossier' => $d->categorieDocument ? ['nom' => $d->categorieDocument->libelle_cat, 'nom_en' => $d->categorieDocument->libelle_cat_en] : null,
                 'type' => $d->typeDocument ? ['nom' => $d->typeDocument->libelle, 'nom_en' => $d->typeDocument->libelle_en] : null,
+                // Qui doit valider : le service propriétaire du dossier.
+                'service' => $d->categorieDocument?->serviceMetier?->nom_service,
+                'relances' => $relances[$d->id] ?? [],
             ];
         });
 
@@ -2444,6 +2439,7 @@ class DocumentController extends Controller
             fn () => new CourrierRappelNotification($document, $deadlineDepassee),
             exclusIds: [$utilisateur->id],
         );
+        \App\Services\JournalRelances::enregistrer($document, \App\Models\RelanceTraitement::MODE_MANUELLE, $utilisateur->id, $nombre);
 
         return response()->json(['message' => 'Rappel envoyé', 'destinataires' => $nombre], 200);
     }

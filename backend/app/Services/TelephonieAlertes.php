@@ -60,16 +60,26 @@ class TelephonieAlertes
      */
     public static function cleNom(?string $nom): string
     {
-        $texte = strtr((string) $nom, self::ACCENTS);
+        $texte = preg_replace('/[^A-Za-z ]/', ' ', self::sansAccents($nom));
+
+        return trim(preg_replace('/\s+/', ' ', strtoupper($texte)));
+    }
+
+    /**
+     * Le texte sans accents, casse, chiffres et ponctuation inchangés — même
+     * résultat sur toutes les plateformes (voir cleNom). Sert aussi aux
+     * recherches qui doivent garder les chiffres (un numéro de téléphone).
+     */
+    public static function sansAccents(?string $texte): string
+    {
+        $texte = strtr((string) $texte, self::ACCENTS);
         // Lettre + accent séparé (saisie décomposée) ou lettre rare : intl
         // décompose, puis on retire les signes combinants.
         if (class_exists(\Normalizer::class)) {
             $texte = \Normalizer::normalize($texte, \Normalizer::FORM_D) ?: $texte;
         }
-        $texte = preg_replace('/\p{Mn}+/u', '', $texte) ?? $texte;
-        $texte = preg_replace('/[^A-Za-z ]/', ' ', $texte);
 
-        return trim(preg_replace('/\s+/', ' ', strtoupper($texte)));
+        return preg_replace('/\p{Mn}+/u', '', $texte) ?? $texte;
     }
 
     public function toutes(): array

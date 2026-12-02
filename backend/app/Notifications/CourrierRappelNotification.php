@@ -19,7 +19,7 @@ class CourrierRappelNotification extends Notification
 {
     use Queueable;
 
-    public function __construct(public DocumentArchive $document, public bool $deadlineDepassee)
+    public function __construct(public DocumentArchive $document, public bool $deadlineDepassee, public ?string $messageRelance = null, public ?string $par = null)
     {
     }
 
@@ -47,11 +47,13 @@ class CourrierRappelNotification extends Notification
             'message' => $this->deadlineDepassee
                 ? 'Deadline dépassée le ' . $document->deadline_courrier->format('d/m')
                 : 'En attente depuis plus de 7 jours',
-            'details' => [
+            'details' => array_values(array_filter([
                 $this->deadlineDepassee
                     ? "Le courrier entrant « {$document->titre_document} » a dépassé sa deadline et reste \"En attente\"."
                     : "Le courrier entrant « {$document->titre_document} » reste \"En attente\" depuis plus de 7 jours.",
-            ],
+                // Relance à la main avec un mot de la personne qui relance.
+                $this->messageRelance ? (($this->par ? "{$this->par} : " : '') . $this->messageRelance) : null,
+            ])),
             'cible' => CibleNotification::secteur('Administratif'),
             'urgence' => [
                 'niveau' => 'retard',

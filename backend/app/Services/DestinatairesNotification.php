@@ -48,9 +48,17 @@ class DestinatairesNotification
      * ['utilisateur' => Utilisateurs, 'public' => le premier public de la
      * règle qui l'a désigné]. Chaque compte n'apparaît qu'une fois.
      */
-    public function resoudre(string $type, array $contexte, array $exclusIds = []): Collection
+    public function resoudre(string $type, array $contexte, array $exclusIds = [], array $publicsAutorises = []): Collection
     {
         $regle = $this->regle($type);
+        // Relance à la main : la personne a choisi à qui l'envoyer parmi les
+        // groupes de la règle. Jamais un groupe que la règle ne prévoit pas, et
+        // pas de repli sur « secours » : elle a choisi, on ne prévient personne
+        // d'autre.
+        if (!empty($publicsAutorises)) {
+            $regle['publics'] = array_values(array_intersect($regle['publics'], $publicsAutorises));
+            $regle['secours'] = [];
+        }
         $exclus = collect($exclusIds)->filter()->map(fn ($id) => (int) $id);
 
         $parPublic = $this->idsParPublic($regle['publics'], $contexte, $exclus);
@@ -81,9 +89,9 @@ class DestinatairesNotification
      * le texte, ex. « Un appel pour vous » pour un concerné). Rend le nombre
      * de destinataires.
      */
-    public function envoyer(string $type, array $contexte, Closure $fabrique, array $exclusIds = []): int
+    public function envoyer(string $type, array $contexte, Closure $fabrique, array $exclusIds = [], array $publicsAutorises = []): int
     {
-        $destinataires = $this->resoudre($type, $contexte, $exclusIds);
+        $destinataires = $this->resoudre($type, $contexte, $exclusIds, $publicsAutorises);
         foreach ($destinataires as $d) {
             /** @var Notification $notification */
             $notification = $fabrique($d['utilisateur'], $d['public']);
@@ -91,6 +99,38 @@ class DestinatairesNotification
         }
 
         return $destinataires->count();
+    }
+
+    /**
+     * Les groupes de personnes qui recevraient une relance de ce type, avec
+     * leur nombre et quelques noms — pour que « Relancer » dise À QUI avant
+     * d'envoyer (case par groupe). Même règle que l'envoi : un groupe vide
+     * n'est pas proposé.
+     *
+     * @return array<int, array{public: string, libelle: string, nombre: int, noms: string[]}>
+     */
+    public function apercu(string $type, array $contexte, array $exclusIds = []): array
+    {
+        $regle = $this->regle($type);
+        $exclus = collect($exclusIds)->filter()->map(fn ($id) => (int) $id);
+        $parPublic = $this->idsParPublic($regle['publics'], $contexte, $exclus);
+
+        $groupes = [];
+        foreach ($parPublic as $public => $ids) {
+            if ($ids->isEmpty()) {
+                continue;
+            }
+            $noms = Utilisateurs::with('personnels:id,utilisateur_id,nom,prenom')->whereIn('id', $ids)->get()
+                ->map(fn (Utilisateurs $u) => JournalRelances::nomDe($u))->filter()->sort()->values();
+            $groupes[] = [
+                'public' => $public,
+                'libelle' => self::PUBLICS[$public] ?? $public,
+                'nombre' => $ids->count(),
+                'noms' => $noms->take(6)->all(),
+            ];
+        }
+
+        return $groupes;
     }
 
     /**

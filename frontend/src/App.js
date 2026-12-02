@@ -52,7 +52,7 @@ const BulletinsPaie = chargerPage(() => import("./pages/BulletinsPaie"));
 const MesBulletins = chargerPage(() => import("./pages/MesBulletins"));
 const MesDocuments = chargerPage(() => import("./pages/MesDocuments"));
 const SuiviDemande = chargerPage(() => import("./pages/SuiviDemande"));
-const DocumentsATraiter = chargerPage(() => import("./pages/DocumentsATraiter"));
+const ATraiter = chargerPage(() => import("./pages/ATraiter"));
 const PartageExterne = chargerPage(() => import("./pages/PartageExterne"));
 const Inscription = chargerPage(() => import("./pages/Inscription"));
 const MotDePasseOublie = chargerPage(() => import("./pages/MotDePasseOublie"));
@@ -102,7 +102,7 @@ const router = createBrowserRouter(createRoutesFromElements(
                 <Route path="mes-bulletins" element={<MesBulletins />} />
                 <Route path="mes-documents" element={<MesDocuments />} />
                 <Route path="suivi/:id" element={<SuiviDemande />} />
-                <Route path="a-traiter" element={<DocumentsATraiter />} />
+                <Route path="a-traiter" element={<ATraiter />} />
                 <Route path="personnel" element={<Personnel />} />
                 <Route path="pai" element={<Pai />} />
                 <Route path="pai/:id" element={<PaiDetail />} />

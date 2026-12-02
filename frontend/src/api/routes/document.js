@@ -394,13 +394,15 @@ export async function getDocumentsATraiter(){
  * côté serveur — voir DocumentController::aTraiterListe(). Un paramètre vide
  * ou par défaut n'est pas envoyé.
  */
-export async function getDocumentsATraiterListe({ filtre, q, dossier, tri, page } = {}){
+export async function getDocumentsATraiterListe({ filtre, q, dossier, tri, sens, mien, page } = {}){
     const {url,...meta} = A_TRAITER_LISTE_DOCUMENTS_API;
     const params = new URLSearchParams();
     if (filtre && filtre !== 'tous') params.set('filtre', filtre);
     if (q) params.set('q', q);
     if (dossier) params.set('dossier', dossier);
-    if (tri && tri !== 'ancien') params.set('tri', tri);
+    if (tri) params.set('tri', tri);
+    if (sens) params.set('sens', sens);
+    if (mien) params.set('mien', '1');
     if (page && page > 1) params.set('page', String(page));
     const suffixe = params.toString();
     return await fetch(suffixe ? `${url}?${suffixe}` : url, {...meta,credentials:'include'})

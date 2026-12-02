@@ -347,6 +347,7 @@ class AppelTelephoniqueController extends Controller
             fn () => new AppelRappelNotification($appel),
             exclusIds: [auth('api')->id()],
         );
+        \App\Services\JournalRelances::enregistrer($appel, \App\Models\RelanceTraitement::MODE_MANUELLE, auth('api')->id(), $destinatairesCount);
 
         return response()->json(['message' => 'Rappel envoyé', 'destinataires' => $destinatairesCount], 200);
     }

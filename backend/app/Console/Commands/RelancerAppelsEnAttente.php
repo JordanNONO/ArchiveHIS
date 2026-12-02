@@ -4,7 +4,9 @@ namespace App\Console\Commands;
 
 use App\Models\AppelTelephonique;
 use App\Notifications\AppelRappelNotification;
+use App\Models\RelanceTraitement;
 use App\Services\DestinatairesNotification;
+use App\Services\JournalRelances;
 use Illuminate\Console\Command;
 
 /**
@@ -40,11 +42,12 @@ class RelancerAppelsEnAttente extends Command
         $destinataires = app(DestinatairesNotification::class);
 
         foreach ($appels as $appel) {
-            $destinataires->envoyer(
+            $nombre = $destinataires->envoyer(
                 'appel_rappel',
                 $destinataires->contexteAppel($appel),
                 fn () => new AppelRappelNotification($appel),
             );
+            JournalRelances::enregistrer($appel, RelanceTraitement::MODE_AUTOMATIQUE, null, $nombre);
 
             $appel->update(['rappel_appel_envoye_le' => now()]);
         }

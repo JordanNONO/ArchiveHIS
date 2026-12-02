@@ -258,6 +258,26 @@ export const A_TRAITER_LISTE_DOCUMENTS_API = {
         }
     }
 }
+// Page « À traiter » : compteurs, listes par famille, destinataires d'une relance, relance.
+export const TRAITEMENT_API = {
+    url: `${BASE_URL}/traitement`,
+    method: "GET",
+    get headers() {
+        return {
+            "Authorization": authHeader(),
+        }
+    }
+}
+export const RELANCER_TRAITEMENT_API = {
+    url: `${BASE_URL}/traitement/relancer`,
+    method: "POST",
+    get headers() {
+        return {
+            "Authorization": authHeader(),
+            "Content-Type": "application/json"
+        }
+    }
+}
 export const COURRIER_COMPTEURS_DOCUMENTS_API = {
     url: `${BASE_URL}/documents/courrier/compteurs`,
     method: "GET",

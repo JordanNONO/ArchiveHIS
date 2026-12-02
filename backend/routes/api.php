@@ -28,6 +28,7 @@ use App\Http\Controllers\MotDePasseOublieController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PartageExterneController;
 use App\Http\Controllers\MonEspaceController;
+use App\Http\Controllers\TraitementController;
 use App\Http\Controllers\ServiceMetierController;
 use App\Http\Controllers\StatistiquesController;
 use App\Http\Controllers\SuiviDelaiController;
@@ -117,6 +118,13 @@ Route::get('/documents/trash', [DocumentController::class, 'trash']);
 Route::get('/documents/a-traiter', [DocumentController::class, 'aTraiter']);
 // La liste complète derrière « N à traiter » (le panneau de l'accueil n'en montre que 5 par catégorie).
 Route::get('/documents/a-traiter/liste', [DocumentController::class, 'aTraiterListe']);
+// Page « À traiter » : documents (ci-dessus), courriers, appels, chèques, et la relance de la bonne personne.
+Route::get('/traitement/compteurs', [TraitementController::class, 'compteurs']);
+Route::get('/traitement/courriers', [TraitementController::class, 'courriersListe']);
+Route::get('/traitement/appels', [TraitementController::class, 'appelsListe'])->middleware('permission:gerer_appels');
+Route::get('/traitement/cheques', [TraitementController::class, 'cheques']);
+Route::get('/traitement/destinataires', [TraitementController::class, 'destinataires']);
+Route::post('/traitement/relancer', [TraitementController::class, 'relancer']);
 // Simple compteur (lecture) — ouvert à tout le personnel interne, comme le
 // reste du registre des courriers ; seule l'action de traitement
 // (resoudreCourrier ci-dessous) reste réservée à traiter_courrier.

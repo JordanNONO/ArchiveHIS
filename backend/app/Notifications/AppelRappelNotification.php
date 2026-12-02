@@ -18,7 +18,7 @@ class AppelRappelNotification extends Notification
 {
     use Queueable;
 
-    public function __construct(public AppelTelephonique $appel)
+    public function __construct(public AppelTelephonique $appel, public ?string $messageRelance = null, public ?string $par = null)
     {
     }
 
@@ -49,6 +49,8 @@ class AppelRappelNotification extends Notification
             'message' => trim("Appel du {$dateCourte} non traité" . ($appel->objet ? " · « {$appel->objet} »" : '')),
             'details' => array_values(array_filter([
                 "L'appel de {$appelant}{$sujet}, reçu le {$date}, n'a toujours pas été traité.",
+                // Relance à la main avec un mot de la personne qui relance.
+                $this->messageRelance ? (($this->par ? "{$this->par} : " : '') . $this->messageRelance) : null,
             ])),
             'cible' => CibleNotification::pourAppel($appel, $notifiable),
             'urgence' => ['niveau' => 'urgent', 'libelle' => 'URGENT'],

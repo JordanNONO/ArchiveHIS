@@ -4,7 +4,9 @@ namespace App\Console\Commands;
 
 use App\Models\DocumentArchive;
 use App\Notifications\CourrierRappelNotification;
+use App\Models\RelanceTraitement;
 use App\Services\DestinatairesNotification;
+use App\Services\JournalRelances;
 use Illuminate\Console\Command;
 
 /**
@@ -49,11 +51,13 @@ class RelancerCourriersEnAttente extends Command
         foreach ($documents as $document) {
             $deadlineDepassee = (bool) ($document->deadline_courrier && $document->deadline_courrier->isPast());
 
-            $total += $destinataires->envoyer(
+            $nombre = $destinataires->envoyer(
                 'courrier',
                 $destinataires->contexteCourrier($document),
                 fn () => new CourrierRappelNotification($document, $deadlineDepassee),
             );
+            $total += $nombre;
+            JournalRelances::enregistrer($document, RelanceTraitement::MODE_AUTOMATIQUE, null, $nombre);
 
             $document->update(['rappel_courrier_envoye_le' => now()]);
         }

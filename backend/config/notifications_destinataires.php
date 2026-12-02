@@ -55,6 +55,13 @@ return [
         'secours' => [],
     ],
 
+    'document_relance' => [
+        'libelle' => 'Relance d\'un document à valider',
+        'description' => 'Relance manuelle (page « À traiter ») d\'un document qui attend une validation.',
+        'publics' => ['valideurs', 'admins'],
+        'secours' => [],
+    ],
+
     'archive_info' => [
         'libelle' => 'Document archivé (déjà traité)',
         'description' => 'Un document a été archivé directement, rien à valider.',
