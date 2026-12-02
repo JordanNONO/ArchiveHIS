@@ -5,6 +5,7 @@ import './i18n';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 import { initialiserInstallation } from './utils/installation';
+import { ouvrirSessionParPortail } from './utils/connexionPortail';
 
 // Invitation « Ajouter à l'écran d'accueil » : à capter dès le chargement,
 // voir utils/installation.js.
@@ -40,10 +41,14 @@ if ('serviceWorker' in navigator) {
 }
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
-root.render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+// Depuis le portail d'un Super Administrateur, la session est ouverte AVANT
+// l'affichage ; sinon cette étape ne fait rien (voir utils/connexionPortail.js).
+ouvrirSessionParPortail().finally(() => {
+  root.render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>
+  );
+});
 
 reportWebVitals();

@@ -57,6 +57,12 @@ Route::group([
     Route::post('/logout', [AuthController::class, 'logout']);
 });
 
+// Portail : connexion unique d'un Super Administrateur entre les installations
+// (config/portail.php). « echanger » est appelé AVANT la connexion, d'où l'absence d'auth.
+Route::get('/portail/applications', [\App\Http\Controllers\PortailController::class, 'applications']);
+Route::post('/portail/jeton', [\App\Http\Controllers\PortailController::class, 'jeton']);
+Route::post('/portail/echanger', [\App\Http\Controllers\PortailController::class, 'echanger'])->withoutMiddleware([AuthPersonnelMiddleware::class])->middleware('throttle:10,1');
+
 // Auto-inscription des comptes intervenant/bénéficiaire (pas de personnel interne),
 // vérifiée par code à usage unique avant toute création de compte.
 // Même logique de limitation qu'auth/ : un code à 6 chiffres n'a que 1 million

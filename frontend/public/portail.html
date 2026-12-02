@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Portail</title>
+<style>
+  :root { --bg:#f4f6f9; --card:#fff; --fg:#0e1a2b; --muted:#5b6778; --line:#dfe4ec; --accent:#1b365d; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0a0f16; --card:#111823; --fg:#e8edf3; --muted:#9aa6b6; --line:#243044; --accent:#7aa2d8; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .page { max-width:980px; margin:0 auto; padding:32px 16px 56px; }
+  h1 { font:600 28px Georgia,"Times New Roman",serif; margin:0 0 4px; }
+  .sous { color:var(--muted); margin:0 0 26px; }
+  .connexion { max-width:380px; margin:8vh auto 0; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:28px 24px; }
+  .connexion h1 { font-size:24px; }
+  label { display:block; font-size:13px; font-weight:600; margin:14px 0 4px; }
+  input { width:100%; height:42px; border:1px solid var(--line); border-radius:10px; padding:0 12px; font:inherit; background:var(--bg); color:var(--fg); }
+  input:focus { outline:2px solid var(--accent); outline-offset:1px; }
+  button.principal { width:100%; height:44px; margin-top:20px; border:0; border-radius:10px; background:var(--accent); color:#fff; font:600 15px inherit; cursor:pointer; }
+  button.principal:disabled { opacity:.6; cursor:wait; }
+  .erreur { color:#c0392b; font-size:13.5px; min-height:20px; margin:12px 0 0; }
+  .haut { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:28px; }
+  .haut button { background:none; border:1px solid var(--line); border-radius:8px; padding:6px 12px; color:var(--muted); font:inherit; cursor:pointer; }
+  .grille { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px; }
+  .tuile { display:flex; flex-direction:column; gap:14px; text-align:left; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; color:inherit; font:inherit; cursor:pointer; }
+  .tuile:hover, .tuile:focus-visible { border-color:var(--c); outline:none; }
+  .tete { display:flex; align-items:center; gap:14px; }
+  .tete h2 { margin:0; font:600 19px Georgia,serif; }
+  .tete small { color:var(--muted); }
+  .rond { width:56px; height:56px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; color:#fff; font:italic 600 22px Georgia,serif; background:linear-gradient(135deg, var(--c), var(--c2)); }
+  .ouvrir { font-weight:600; color:var(--c); font-size:14px; }
+  .vide { color:var(--muted); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <form class="connexion" id="formulaire" autocomplete="on">
+    <h1>Portail</h1>
+    <p class="sous" style="margin-bottom:6px">Réservé aux Super Administrateurs.</p>
+    <label for="mail">Adresse e-mail</label>
+    <input id="mail" type="email" autocomplete="username" required>
+    <label for="mdp">Mot de passe</label>
+    <input id="mdp" type="password" autocomplete="current-password" required>
+    <p class="erreur" id="erreur" role="alert"></p>
+    <button class="principal" id="envoyer" type="submit">Se connecter</button>
+  </form>
+
+  <main id="portail" hidden>
+    <div class="haut">
+      <div>
+        <h1>Choisissez l'application</h1>
+        <p class="sous" style="margin:0">Une seule connexion donne accès à toutes vos applications.</p>
+      </div>
+      <button type="button" id="quitter">Se déconnecter</button>
+    </div>
+    <div class="grille" id="grille"></div>
+    <p class="erreur" id="erreurTuile" role="alert"></p>
+  </main>
+
+</div>
+<script>
+(function () {
+  var jeton = null;
+  var $ = function (id) { return document.getElementById(id); };
+  var api = window.location.origin + '/api';
+
+  function assombrir(hex) {
+    var m = /^#([0-9a-f]{6})$/i.exec(hex || '');
+    if (!m) return '#14284a';
+    var n = parseInt(m[1], 16);
+    var c = function (v) { return Math.max(0, Math.round(v * 0.72)).toString(16).padStart(2, '0'); };
+    return '#' + c(n >> 16) + c((n >> 8) & 255) + c(n & 255);
+  }
+
+  function dire(id, texte) { $(id).textContent = texte || ''; }
+
+  async function appeler(chemin, options) {
+    var o = options || {};
+    o.headers = Object.assign({ 'Content-Type': 'application/json', Accept: 'application/json' }, o.headers || {});
+    return fetch(api + chemin, o);
+  }
+
+  async function afficherTuiles() {
+    var res = await appeler('/portail/applications', { headers: { Authorization: 'Bearer ' + jeton } });
+    if (res.status === 403) { dire('erreur', "Ce portail est réservé aux Super Administrateurs."); return false; }
+    if (!res.ok) { dire('erreur', 'Impossible de charger les applications.'); return false; }
+    var apps = (await res.json()).applications || [];
+    var grille = $('grille');
+    grille.textContent = '';
+    if (!apps.length) {
+      var p = document.createElement('p'); p.className = 'vide'; p.textContent = "Aucune application n'est configurée.";
+      grille.appendChild(p);
+    }
+    apps.forEach(function (a) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'tuile';
+      b.style.setProperty('--c', a.couleur); b.style.setProperty('--c2', assombrir(a.couleur));
+      var tete = document.createElement('div'); tete.className = 'tete';
+      var rond = document.createElement('span'); rond.className = 'rond'; rond.textContent = a.sigle;
+      var bloc = document.createElement('div');
+      var h = document.createElement('h2'); h.textContent = a.nom;
+      bloc.appendChild(h);
+      tete.appendChild(rond); tete.appendChild(bloc);
+      var ouvrir = document.createElement('span'); ouvrir.className = 'ouvrir'; ouvrir.textContent = 'Ouvrir →';
+      b.appendChild(tete); b.appendChild(ouvrir);
+      b.addEventListener('click', function () { ouvrirApplication(a, b); });
+      grille.appendChild(b);
+    });
+    return true;
+  }
+
+  async function ouvrirApplication(a, bouton) {
+    dire('erreurTuile', '');
+    bouton.disabled = true;
+    try {
+      var res = await appeler('/portail/jeton', { method: 'POST', headers: { Authorization: 'Bearer ' + jeton }, body: JSON.stringify({ application: a.id }) });
+      if (!res.ok) throw new Error('refus');
+      var url = (await res.json()).url;
+      // L'application où se trouve ce portail : la session y est ouverte telle quelle.
+      if (a.actuelle) { try { sessionStorage.setItem('token', jeton); } catch (e) {} }
+      window.location.href = url;
+    } catch (e) {
+      bouton.disabled = false;
+      dire('erreurTuile', "Impossible d'ouvrir " + a.nom + '. Réessayez.');
+    }
+  }
+
+  $('formulaire').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    dire('erreur', '');
+    $('envoyer').disabled = true;
+    try {
+      var res = await appeler('/auth', { method: 'POST', body: JSON.stringify({ login: $('mail').value.trim(), password: $('mdp').value }) });
+      if (res.status === 429) { dire('erreur', 'Trop de tentatives. Patientez une minute.'); return; }
+      if (!res.ok) { dire('erreur', 'Identifiants incorrects.'); return; }
+      jeton = (await res.json()).token;
+      if (await afficherTuiles()) {
+        $('formulaire').hidden = true; $('portail').hidden = false; $('mdp').value = '';
+      }
+    } catch (e) {
+      dire('erreur', 'Connexion impossible. Vérifiez votre réseau.');
+    } finally {
+      $('envoyer').disabled = false;
+    }
+  });
+
+  $('quitter').addEventListener('click', function () {
+    jeton = null; $('portail').hidden = true; $('formulaire').hidden = false; $('grille').textContent = '';
+  });
+})();
+</script>
+</body>
+</html>
