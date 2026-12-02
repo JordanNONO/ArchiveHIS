@@ -1,4 +1,5 @@
 import { IoApps, IoDocumentAttach } from 'react-icons/io5';
+import { aLaPartie, PARTIE_DU_LIEN } from '../utils/acces';
 import {
     LuActivity, LuBarChart3, LuMail, LuPhoneIncoming, LuLandmark, LuSmartphone,
     LuUsers2, LuBanknote, LuArrowLeftRight, LuListChecks, LuTrash2,
@@ -65,8 +66,12 @@ export const GROUPES_NAVIGATION = [
 
 /** Groupes filtrés selon les droits de l'utilisateur (groupes vides retirés). */
 export function groupesVisibles(droits) {
+    const acces = droits?.acces;
+    // Compte à accès limité : seulement les parties accordées (un lien inconnu du catalogue reste fermé).
+    const accorde = (l) => !acces?.limite || aLaPartie(acces, PARTIE_DU_LIEN[l.id] ?? null);
+
     return GROUPES_NAVIGATION
-        .map((g) => ({ ...g, liens: g.liens.filter((l) => !l.visible || l.visible(droits)) }))
+        .map((g) => ({ ...g, liens: g.liens.filter((l) => (!l.visible || l.visible(droits)) && accorde(l)) }))
         .filter((g) => g.liens.length > 0);
 }
 

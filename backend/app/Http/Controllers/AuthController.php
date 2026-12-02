@@ -52,7 +52,9 @@ class AuthController extends Controller
             'profile' => $photoUrl,
             'personnel' => $personnel,
             'role' => $role,
-            'permissions' => $roles->pluck('permissions')->flatten()->pluck('code_perm')->unique()->values(),
+            // Compte à accès limité : seules les permissions valables avec ses parties (voir AccesParPartie).
+            'permissions' => app(\App\Services\AccesParPartie::class)->permissionsEffectives($user, $roles->pluck('permissions')->flatten()->pluck('code_perm')->unique()->values()->all()),
+            'acces' => app(\App\Services\AccesParPartie::class)->profilPour($user),
             'token' => JWTAuth::refresh(),
         ]);
     }

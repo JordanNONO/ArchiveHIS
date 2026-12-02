@@ -1,3 +1,4 @@
+import { accesDe } from '../utils/acces';
 /**
  * Lit les permissions de l'utilisateur connecté (stockées dans sessionStorage par useAuthStatus)
  * et fournit un contrôle d'accès simple, à la place des comparaisons de rôle codées en dur.
@@ -16,5 +17,8 @@ export function usePermissions() {
   // rôles, un Administrateur "normal" ne les a plus.
   const isSuperAdministrator = user?.role === 'Super Administrateur';
 
-  return { permissions, hasPermission, isAdministrator, isSuperAdministrator, role: user?.role };
+  // Accès par partie (voir utils/acces.js) : { limite, modules }. Complet par défaut.
+  const acces = accesDe(user);
+
+  return { permissions, hasPermission, isAdministrator, isSuperAdministrator, role: user?.role, acces };
 }

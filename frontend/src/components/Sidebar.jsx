@@ -169,11 +169,11 @@ function MenuFlottant({ groupe, top, compteurs, pathname, onEntrer, onSortir }) 
 function MenuProfil({ estCompteDepot, onFermer }) {
     const { t, i18n } = useTranslation();
     const navigate = useNavigate();
-    const { hasPermission, isSuperAdministrator } = usePermissions();
+    const { hasPermission, isSuperAdministrator, acces } = usePermissions();
     // Mêmes onglets que Settings.jsx : chacun selon sa permission, plus les
     // deux réservés au Super Administrateur (avant, atteints par l'icône
     // « réglages » de la barre du haut, retirée par la refonte).
-    const liensAdmin = estCompteDepot ? [] : [
+    const liensAdmin = estCompteDepot || acces.limite ? [] : [
         ...ADMIN_LINKS.filter(({ permission }) => hasPermission(permission)),
         ...(isSuperAdministrator ? [
             { tab: 'jetons', labelKey: 'settings.jetonsApi', icon: LuKeyRound },

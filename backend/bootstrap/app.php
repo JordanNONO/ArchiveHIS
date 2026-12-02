@@ -31,6 +31,8 @@ return Application::configure(basePath: dirname(__DIR__))
             headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO,
         );
         $middleware->api(prepend:[AuthPersonnelMiddleware::class]);
+        // Accès par partie : refuse à un compte limité ce qui ne lui est pas accordé (voir AccesParPartieMiddleware).
+        $middleware->api(append: [\App\Http\Middleware\AccesParPartieMiddleware::class]);
         $middleware->alias([
             'permission' => \App\Http\Middleware\CheckPermissionMiddleware::class,
             'role' => \App\Http\Middleware\CheckRoleMiddleware::class,

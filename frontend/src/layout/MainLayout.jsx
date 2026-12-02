@@ -15,6 +15,7 @@ import echo from '../utils/echo';
 import { definirTitreBase } from '../utils/faviconBadge';
 import { reabonnerSiDejaAutorise } from '../utils/pushNotifications';
 import { useCompteursNavigation } from '../hooks/useCompteursNavigation';
+import { usePermissions } from '../hooks/usePermissions';
 
 const TITRES_PAR_ROUTE = [
     { test: (p) => p === '/', titre: 'Tableau de bord' },
@@ -63,7 +64,10 @@ function MainLayout() {
         try { return localStorage.getItem(CLE_SIDEBAR_REPLIEE) === '1'; } catch { return false; }
     });
     const [estBureau, setEstBureau] = useState(() => window.innerWidth >= 768);
-    const compteurs = useCompteursNavigation(!estCompteDepot);
+    const { acces } = usePermissions();
+    // Accès limité : ni messagerie, ni assistant, ni raccourcis de dossiers (parties fermées côté serveur).
+    const estLimite = acces.limite;
+    const compteurs = useCompteursNavigation(!estCompteDepot, acces);
 
     function basculerReplie() {
         setReplie((v) => {
@@ -189,14 +193,14 @@ function MainLayout() {
             {/* Le rappel « ? » — réservé au personnel interne, comme l'assistant
                 ci-dessous : un compte dépôt n'a qu'un écran de dépôt, il n'y a
                 ni liste à parcourir ni dossier à créer au clavier. */}
-            {!estCompteDepot && <PanneauRaccourcis />}
-            {!estCompteDepot && <AssistantChat />}
+            {!estCompteDepot && !estLimite && <PanneauRaccourcis />}
+            {!estCompteDepot && !estLimite && <AssistantChat />}
             {/* Réservé au personnel interne — un compte dépôt (Intervenant,
                 Bénéficiaire) n'est pas concerné par cette déconnexion
                 automatique, même liste que l'exclusion d'AssistantChat
                 ci-dessus. */}
             {!estCompteDepot && <AlerteInactivite />}
-            {!estCompteDepot && <FenetresMessagerie />}
+            {!estCompteDepot && !estLimite && <FenetresMessagerie />}
             {/* Dépôts gardés sans réseau : partent tout seuls au retour de la
                 connexion (voir fileEnvoiHorsLigne.js) — un compte dépôt est
                 le seul à déposer depuis le terrain. */}
@@ -216,7 +220,7 @@ function MainLayout() {
     // lisent le contexte sans savoir qui les affiche.
     return (
         <RaccourcisProvider>
-            {estCompteDepot ? contenu : <MessagerieProvider>{contenu}</MessagerieProvider>}
+            {estCompteDepot || estLimite ? contenu : <MessagerieProvider>{contenu}</MessagerieProvider>}
         </RaccourcisProvider>
     );
 }

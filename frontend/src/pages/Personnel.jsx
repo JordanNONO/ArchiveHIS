@@ -5,6 +5,8 @@ import { LuFileEdit, LuLoader, LuPlus, LuTrash2, LuKeyRound } from 'react-icons/
 import { toast } from 'react-toastify';
 import Breadcrumbs from '../components/Breadcrumbs';
 import PersonnelModal from '../components/PersonnelModal';
+import AccesParPartie from '../components/AccesParPartie';
+import { modulesVersPayload, payloadVersModules } from '../utils/acces';
 import { getPersonnels, getPersonnelsConnectes, updatePersonnelById, deletePersonnelById, regenererMotDePassePersonnel } from '../api/routes/personnel';
 import { getRoles } from '../api/routes/role';
 import { getBureaux } from '../api/routes/bureau';
@@ -38,7 +40,7 @@ function Personnel() {
     const [roles, setRoles] = useState([]);
     const [bureaux, setBureaux] = useState([]);
     const [editingPersonnel, setEditingPersonnel] = useState(null);
-    const [editForm, setEditForm] = useState({ email: '', first_phone: '', bureau_id: '', role_ids: [] });
+    const [editForm, setEditForm] = useState({ email: '', first_phone: '', bureau_id: '', role_ids: [], acces: { limite: false, modules: {} } });
     function toggleRoleId(id) {
         setEditForm((prev) => ({
             ...prev,
@@ -165,6 +167,7 @@ function Personnel() {
             first_phone: personnel?.first_phone || '',
             bureau_id: personnel?.bureau_id || '',
             role_ids: (personnel?.user?.roles || []).map((r) => r.id),
+            acces: { limite: !!personnel?.user?.acces_limite, modules: payloadVersModules(personnel?.user?.acces_modules) },
         });
         setConfirmationRegenVisible(false);
         document.getElementById('edit_personnel').showModal();
@@ -172,8 +175,14 @@ function Personnel() {
 
     async function saveEdit(e) {
         e.preventDefault();
+        const { acces, ...reste } = editForm;
+        if (acces.limite && Object.keys(acces.modules).length === 0) {
+            toast.error(t('acces.erreurAucunePartie'));
+            return;
+        }
         try {
-            const res = await updatePersonnelById(editingPersonnel.id, editForm);
+            // L'accès est toujours envoyé : « complet » efface les parties accordées avant.
+            const res = await updatePersonnelById(editingPersonnel.id, { ...reste, acces_limite: acces.limite, acces_modules: modulesVersPayload(acces.modules) });
             if (res.status === 200) {
                 toast.success(t('personnel.personnelMisAJour'));
                 document.getElementById('edit_personnel').close();
@@ -408,6 +417,9 @@ function Personnel() {
                                     );
                                 })}
                             </div>
+                        </div>
+                        <div className="mb-4">
+                            <AccesParPartie valeur={editForm.acces} onChange={(acces) => setEditForm({ ...editForm, acces })} />
                         </div>
                         <div className="modal-action items-center justify-between sm:justify-between">
                             {confirmationRegenVisible ? (

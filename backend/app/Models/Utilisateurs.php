@@ -18,6 +18,11 @@ class Utilisateurs extends Authenticatable implements JWTSubject
         'nom',
         'mail',
         'password',
+        'acces_limite',
+    ];
+
+    protected $casts = [
+        'acces_limite' => 'boolean',
     ];
 
     protected $hidden = [
@@ -46,9 +51,24 @@ class Utilisateurs extends Authenticatable implements JWTSubject
 
     public function hasPermission(string $codePerm): bool
     {
-        return $this->roles()
+        $parRole = $this->roles()
             ->whereHas('permissions', fn ($query) => $query->where('code_perm', $codePerm))
             ->exists();
+
+        // Compte à « accès limité » : pour les permissions que pilotent les
+        // parties de l'application, ce sont les parties accordées qui décident
+        // (voir AccesParPartie). Tous les autres comptes : le rôle, comme avant.
+        if (!$this->acces_limite || $this->estAdministrateur()) {
+            return $parRole;
+        }
+
+        return app(\App\Services\AccesParPartie::class)->permissionEffective($this, $codePerm, $parRole);
+    }
+
+    /** Les parties de l'application accordées à un compte à accès limité (voir AccesParPartie). */
+    public function accesModules()
+    {
+        return $this->hasMany(AccesModule::class, 'utilisateur_id');
     }
 
     /**

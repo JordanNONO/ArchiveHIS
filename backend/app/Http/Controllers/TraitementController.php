@@ -59,9 +59,12 @@ class TraitementController extends Controller
     {
         $admin = $u->estAdministrateur();
         $a = fn (string $permission) => $admin || $u->hasPermission($permission);
+        // Compte à accès limité : seules les familles dont il a la partie (voir AccesParPartie).
+        $acces = app(\App\Services\AccesParPartie::class);
+        $partie = fn (string $module) => $acces->aLaPartie($u, $module);
 
         return [
-            'familles' => ['documents' => true, 'courriers' => true, 'appels' => $a('gerer_appels'), 'cheques' => true],
+            'familles' => ['documents' => $partie('documents'), 'courriers' => $partie('documents'), 'appels' => $a('gerer_appels') && $partie('appels'), 'cheques' => $partie('cheques')],
             'relancer' => ['documents' => $a('valider_documents'), 'courriers' => $a('traiter_courrier'), 'appels' => $a('gerer_appels')],
             'traiter' => ['appels' => $a('gerer_appels'), 'cheques' => $a('gerer_cheques')],
         ];
@@ -78,13 +81,14 @@ class TraitementController extends Controller
         }
         $droits = $this->droits($u);
 
-        $docs = $this->documents->compteurs($u);
-        $courriers = $this->courriers($u);
+        $ouvertes = $droits['familles'];
+        $docs = $ouvertes['documents'] ? $this->documents->compteurs($u) : null;
+        $courriers = $ouvertes['courriers'] ? $this->courriers($u) : null;
         $familles = [
-            'documents' => ['total' => $docs['tous'], 'retard' => $docs['retard']],
-            'courriers' => ['total' => (clone $courriers)->count(), 'retard' => (clone $courriers)->where($this->courrierEnRetard())->count()],
+            'documents' => $docs ? ['total' => $docs['tous'], 'retard' => $docs['retard']] : null,
+            'courriers' => $courriers ? ['total' => (clone $courriers)->count(), 'retard' => (clone $courriers)->where($this->courrierEnRetard())->count()] : null,
             'appels' => null,
-            'cheques' => ['total' => Cheque::whereNull('traite_le')->count(), 'retard' => 0],
+            'cheques' => $ouvertes['cheques'] ? ['total' => Cheque::whereNull('traite_le')->count(), 'retard' => 0] : null,
         ];
         if ($droits['familles']['appels']) {
             $familles['appels'] = [
@@ -138,6 +142,9 @@ class TraitementController extends Controller
         $u = auth('api')->user();
         if ($refus = $this->interdit($u)) {
             return $refus;
+        }
+        if (!$this->droits($u)['familles']['courriers']) {
+            return response()->json(['error' => "Cette partie de l'application ne vous est pas ouverte."], 403);
         }
         $v = $request->validate([
             'filtre' => 'nullable|in:tous,retard,jamais,relance',
@@ -231,6 +238,9 @@ class TraitementController extends Controller
         $u = auth('api')->user();
         if ($refus = $this->interdit($u)) {
             return $refus;
+        }
+        if (!$this->droits($u)['familles']['appels']) {
+            return response()->json(['error' => "Cette partie de l'application ne vous est pas ouverte."], 403);
         }
         $v = $request->validate([
             'filtre' => 'nullable|in:tous,retard,jamais,relance',
@@ -349,6 +359,9 @@ class TraitementController extends Controller
         $u = auth('api')->user();
         if ($refus = $this->interdit($u)) {
             return $refus;
+        }
+        if (!$this->droits($u)['familles']['cheques']) {
+            return response()->json(['error' => "Cette partie de l'application ne vous est pas ouverte."], 403);
         }
         $v = $request->validate([
             'q' => 'nullable|string|max:120',

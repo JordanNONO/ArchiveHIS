@@ -5,6 +5,7 @@ import { LuMenu, LuHelpCircle } from 'react-icons/lu';
 import NotificationBell from './NotificationBell';
 import LanguageSwitcher from './LanguageSwitcher';
 import RechercheGlobale from './RechercheGlobale';
+import { aLaPartie } from '../utils/acces';
 import CentreActivite from './CentreActivite';
 import { usePermissions } from '../hooks/usePermissions';
 import { pageCourante } from '../constants/navigation';
@@ -28,7 +29,7 @@ function Navbar({ toggleSidebar, compteurs = {} }) {
     const { t } = useTranslation();
     const location = useLocation();
     const navigate = useNavigate();
-    const { role } = usePermissions();
+    const { role, acces } = usePermissions();
     const estCompteDepot = ROLES_DEPOT.includes(role);
     const { labelKey } = pageCourante(location.pathname);
     const titre = labelKey ? t(labelKey) : t('commun.titreNavbar');
@@ -45,7 +46,8 @@ function Navbar({ toggleSidebar, compteurs = {} }) {
             <h1 className='min-w-0 shrink truncate text-[15px] font-semibold text-foreground'>{titre}</h1>
 
             <div className='flex min-w-0 flex-1 justify-center'>
-                {!estCompteDepot && <RechercheGlobale large />}
+                {/* La recherche porte sur les documents : fermée sans cette partie. */}
+                {!estCompteDepot && aLaPartie(acces, 'documents') && <RechercheGlobale large />}
             </div>
 
             <div className='flex shrink-0 items-center gap-1.5 sm:gap-2'>

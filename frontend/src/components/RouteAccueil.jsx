@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
 import Home from '../pages/Home'
 import EspaceIntervenant from '../pages/EspaceIntervenant'
+import TableauDeBordLimite from './TableauDeBordLimite'
+import { accesDe } from '../utils/acces'
 import OnboardingTour from './OnboardingTour'
 import { onboardingDejaVu, marquerOnboardingVu } from '../utils/onboarding'
 
@@ -16,6 +18,7 @@ const ROLES_DEPOT = ['Intervenant', 'Beneficiaire']
 function RouteAccueil() {
   const user = JSON.parse(sessionStorage.getItem('user') || '{}')
   const estDepot = ROLES_DEPOT.includes(user?.role)
+  const acces = accesDe(user)
   const [afficherBienvenue, setAfficherBienvenue] = useState(() => !onboardingDejaVu(user?.id))
 
   function fermerBienvenue() {
@@ -25,8 +28,9 @@ function RouteAccueil() {
 
   return (
     <>
-      {estDepot ? <EspaceIntervenant /> : <Home />}
-      {afficherBienvenue && (
+      {estDepot ? <EspaceIntervenant /> : (acces.limite ? <TableauDeBordLimite acces={acces} /> : <Home />)}
+      {/* Le tour de bienvenue présente toute l'application : inutile à un compte limité. */}
+      {afficherBienvenue && !acces.limite && (
         <OnboardingTour profil={estDepot ? 'depot' : 'personnel'} onTermine={fermerBienvenue} />
       )}
     </>

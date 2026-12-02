@@ -4,6 +4,7 @@ import { getCategorie } from '../api/routes/categorie';
 import { getCourrierCompteurs } from '../api/routes/document';
 import { getAppelsCompteurs } from '../api/routes/appel';
 import { getChequesCompteurs } from '../api/routes/cheque';
+import { aLaPartie } from '../utils/acces';
 
 const RAFRAICHISSEMENT_MS = 2 * 60 * 1000;
 const ECART_MINIMUM_MS = 30 * 1000;
@@ -20,18 +21,22 @@ const lireJson = (promesse) => promesse.then((res) => (res.ok ? res.json() : nul
  * et toutes les 2 minutes : assez frais pour guider, sans marteler le
  * serveur. `actif` faux (compte dépôt) : rien n'est chargé.
  */
-export function useCompteursNavigation(actif) {
+export function useCompteursNavigation(actif, acces) {
     const location = useLocation();
     const [compteurs, setCompteurs] = useState({ documents: 0, courriers: 0, appels: 0, cheques: 0 });
     const dernierChargement = useRef(0);
+    // Lu à chaque chargement : un compte limité n'interroge que ce qui lui est ouvert (le reste répondrait 403).
+    const accesRef = useRef(acces);
+    accesRef.current = acces;
 
     const charger = useCallback(async () => {
         dernierChargement.current = Date.now();
+        const a = (partie) => aLaPartie(accesRef.current, partie);
         const [categories, courriers, appels, cheques] = await Promise.all([
-            lireJson(getCategorie()),
-            lireJson(getCourrierCompteurs()),
-            lireJson(getAppelsCompteurs()),
-            lireJson(getChequesCompteurs()),
+            a('documents') ? lireJson(getCategorie()) : null,
+            a('documents') ? lireJson(getCourrierCompteurs()) : null,
+            a('appels') ? lireJson(getAppelsCompteurs()) : null,
+            a('cheques') ? lireJson(getChequesCompteurs()) : null,
         ]);
         setCompteurs((avant) => ({
             documents: Array.isArray(categories)

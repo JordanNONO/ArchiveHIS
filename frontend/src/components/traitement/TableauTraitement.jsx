@@ -78,10 +78,7 @@ function TableauTraitement({
                                 onClick={() => onDetail(e)}
                                 className={`cursor-pointer border-b border-border/60 transition-colors last:border-b-0 hover:bg-muted/40 ${coche ? 'bg-primary/5' : ''}`}
                             >
-                                <td
-                                    onClick={(ev) => ev.stopPropagation()}
-                                    className={`w-10 py-3 pl-4 pr-0 ${e.en_retard ? 'border-l-[3px] border-l-destructive pl-[13px]' : ''}`}
-                                >
+                                <td onClick={(ev) => ev.stopPropagation()} className='w-10 py-3 pl-4 pr-0'>
                                     <input
                                         type='checkbox'
                                         checked={coche}

@@ -8,6 +8,8 @@ import { getBureaux } from '../api/routes/bureau';
 import { createPersonnel } from '../api/routes/personnel';
 import { toast } from 'react-toastify';
 import Loading from './Loading';
+import AccesParPartie from './AccesParPartie';
+import { modulesVersPayload } from '../utils/acces';
 
 function PersonnelModal({ isOpen, onClose, onSaveSuccess }) {
     const { t } = useTranslation();
@@ -20,6 +22,8 @@ function PersonnelModal({ isOpen, onClose, onSaveSuccess }) {
         bureau_id: '',
     });
     const [Roles, setRoles] = useState([])
+    // Accès complet par défaut (comme aujourd'hui) ; limité : seules les parties cochées s'ouvrent.
+    const [acces, setAcces] = useState({ limite: false, modules: {} })
     const [Bureaux, setBureaux] = useState([])
     const [load,setLoading] = useState(false)
     const fenetreRef = useRef(null)
@@ -81,9 +85,14 @@ function PersonnelModal({ isOpen, onClose, onSaveSuccess }) {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (acces.limite && Object.keys(acces.modules).length === 0) {
+            toast.error(t('acces.erreurAucunePartie'))
+            return
+        }
         try {
             setLoading(true)
-            const response = await createPersonnel(formData)
+            const donnees = acces.limite ? { ...formData, acces_limite: true, acces_modules: modulesVersPayload(acces.modules) } : formData
+            const response = await createPersonnel(donnees)
             if (response.status ===201) {
                 const data = await response.json()
                 toast.success(
@@ -180,6 +189,9 @@ function PersonnelModal({ isOpen, onClose, onSaveSuccess }) {
                             placeholder={t('personnel.selectionnerRole')}
                             options={Roles.map((role) => ({ value: role?.id, label: role?.nom }))}
                         />
+                    </div>
+                    <div className="form-control mt-3">
+                        <AccesParPartie valeur={acces} onChange={setAcces} />
                     </div>
                     <div className="form-control">
                         <label className="label">

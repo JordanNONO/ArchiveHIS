@@ -11,6 +11,8 @@ use App\Models\RegenerationMotDePasse;
 use App\Models\RoleUsers;
 use App\Models\Utilisateurs;
 use App\Models\UserRole;
+use App\Services\AccesParPartie;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -58,9 +60,43 @@ class PersonnelController extends Controller
         return $porteurs->count() === 1 && (int) $porteurs->first() === $utilisateurId;
     }
 
+    /** Les noms des rôles qui font un administrateur : jamais d'accès limité pour eux. */
+    private const ROLES_ADMINISTRATEUR = ['Administrator', 'Super Administrateur'];
+
+    private const REGLES_ACCES = [
+        'acces_limite' => 'sometimes|boolean',
+        'acces_modules' => 'sometimes|array',
+        'acces_modules.*.module' => 'required|string',
+        'acces_modules.*.niveau' => 'required|string',
+    ];
+
+    /**
+     * Valide l'accès par partie saisi à l'écran AVANT toute écriture : une
+     * erreur doit répondre 422 avec son message, pas se perdre dans le
+     * « la création a échoué » d'une transaction annulée.
+     *
+     * @return array{0: bool, 1: array<string,string>} [accès limité ?, [partie => niveau]]
+     */
+    private function validerAcces(array $validated, iterable $idsRoles): array
+    {
+        $limite = (bool) ($validated['acces_limite'] ?? false);
+        if (!$limite) {
+            return [false, []];
+        }
+        if (RoleUsers::whereIn('id', collect($idsRoles))->whereIn('nom', self::ROLES_ADMINISTRATEUR)->exists()) {
+            throw ValidationException::withMessages(['acces_limite' => 'Un administrateur ne peut pas avoir un accès limité.']);
+        }
+        $modules = app(AccesParPartie::class)->normaliser($validated['acces_modules'] ?? []);
+        if (empty($modules)) {
+            throw ValidationException::withMessages(['acces_modules' => 'Choisissez au moins une partie, ou donnez un accès complet.']);
+        }
+
+        return [true, $modules];
+    }
+
     public function index()
     {
-        $personnel = Personnels::with("bureau", "user.roles")->get()
+        $personnel = Personnels::with("bureau", "user.roles", "user.accesModules")->get()
             ->map(fn (Personnels $p) => $this->avecPhotoUrl($p));
 
         return response()->json($personnel, 200);
@@ -106,7 +142,9 @@ class PersonnelController extends Controller
             'email' => 'required|string|email|unique:utilisateurs,mail',
             'bureau_id' => 'required|exists:bureaux,id',
             'role_id' => 'required|exists:roles,id', // Assuming you have a 'roles' table with 'id' as primary key
+            ...self::REGLES_ACCES,
         ]);
+        [$accesLimite, $modulesAcces] = $this->validerAcces($validatedData, [$validatedData['role_id']]);
         $motDePasse = Str::password(12, symbols: false);
 
         try {
@@ -121,6 +159,9 @@ class PersonnelController extends Controller
                 'role_id' => $validatedData['role_id'],
                 'utilisateur_id' => $user->id,
             ]);
+            if ($accesLimite) {
+                app(AccesParPartie::class)->appliquer($user, true, $modulesAcces);
+            }
             $personnel = Personnels::create([
                 'utilisateur_id' => $user->id,
                 'nom' => $validatedData['nom_pers'],
@@ -274,9 +315,14 @@ class PersonnelController extends Controller
             'role_ids.*' => 'integer|exists:roles,id',
             'email' => ['sometimes', 'string', 'email', Rule::unique('utilisateurs', 'mail')->ignore($personnel->utilisateur_id)],
             'first_phone' => ['sometimes', 'string', 'regex:' . self::REGEX_TEL_FR],
+            ...self::REGLES_ACCES,
         ]);
 
         $utilisateur = Utilisateurs::find($personnel->utilisateur_id);
+        // Les rôles qui seront ceux du compte après cette modification.
+        $rolesApres = $validatedData['role_ids'] ?? ($utilisateur ? $utilisateur->roles()->pluck('roles.id')->all() : []);
+        $accesModifie = array_key_exists('acces_limite', $validatedData);
+        [$accesLimite, $modulesAcces] = $accesModifie ? $this->validerAcces($validatedData, $rolesApres) : [false, []];
         $ancienEmail = $utilisateur?->mail;
         $emailModifie = isset($validatedData['email']) && $validatedData['email'] !== $ancienEmail;
         $anciensNomsRoles = $utilisateur ? $utilisateur->roles()->pluck('nom')->toArray() : [];
@@ -285,7 +331,7 @@ class PersonnelController extends Controller
 
         try {
             DB::beginTransaction();
-            $personnel->update(collect($validatedData)->except(['role_ids', 'email'])->toArray());
+            $personnel->update(collect($validatedData)->except(['role_ids', 'email', 'acces_limite', 'acces_modules'])->toArray());
 
             if ($emailModifie) {
                 $utilisateur->update(['mail' => $validatedData['email']]);
@@ -308,6 +354,10 @@ class PersonnelController extends Controller
                     $motDePasseGenere = Str::password(12, symbols: false);
                     $utilisateur->update(['password' => Hash::make($motDePasseGenere)]);
                 }
+            }
+
+            if ($accesModifie && $utilisateur) {
+                app(AccesParPartie::class)->appliquer($utilisateur, $accesLimite, $modulesAcces);
             }
 
             DB::commit();

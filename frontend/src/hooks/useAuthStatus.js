@@ -24,10 +24,10 @@ export const useAuthStatus = () => {
           if (res.status === 200) {
 
             const data = await res.json()
-            const { token, user, role, profile, personnel, permissions } = data
+            const { token, user, role, profile, personnel, permissions, acces } = data
             setLoggedIn(true)
             sessionStorage.setItem('token', token)
-            sessionStorage.setItem('user', JSON.stringify({ ...user, role, profile, personnel, permissions }))
+            sessionStorage.setItem('user', JSON.stringify({ ...user, role, profile, personnel, permissions, acces }))
             // Navbar/Sidebar se montent avant la fin de cet appel (ils ne dépendent
             // que de la route, pas de l'état d'auth) : sans ce signal, ils gardent
             // un utilisateur vide (donc pas de photo/nom) tant qu'aucune navigation

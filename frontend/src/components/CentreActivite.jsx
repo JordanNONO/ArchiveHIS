@@ -16,7 +16,8 @@ import { useMessagerie } from '../contexts/MessagerieContext';
  */
 function CentreActivite({ compteurs = {} }) {
     const { t } = useTranslation();
-    const { totalNonLus = 0 } = useMessagerie() || {};
+    const messagerie = useMessagerie();
+    const { totalNonLus = 0 } = messagerie || {};
     const [ouvert, setOuvert] = useState(false);
     const [onglet, setOnglet] = useState('notifications');
     const [nbNotifications, setNbNotifications] = useState(0);
@@ -40,9 +41,10 @@ function CentreActivite({ compteurs = {} }) {
     ].filter((tache) => tache.n > 0);
     const nbTaches = taches.reduce((s, tache) => s + tache.n, 0);
 
+    // Pas de messagerie pour un compte à accès limité : l'onglet disparaît.
     const onglets = [
         { id: 'notifications', label: t('navbar.ongletNotifications'), n: nbNotifications },
-        { id: 'messages', label: t('navbar.ongletMessages'), n: totalNonLus },
+        ...(messagerie ? [{ id: 'messages', label: t('navbar.ongletMessages'), n: totalNonLus }] : []),
         { id: 'taches', label: t('navbar.ongletTaches'), n: nbTaches },
     ];
 
