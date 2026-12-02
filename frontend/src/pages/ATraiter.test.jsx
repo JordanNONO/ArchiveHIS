@@ -294,6 +294,20 @@ describe('page À traiter', () => {
         expect(screen.getByText('Aucun courrier en attente.')).toBeInTheDocument();
     });
 
+    test('sur téléphone : des cartes à la place du tableau, avec Relancer et le tri', async () => {
+        const avant = window.matchMedia;
+        window.matchMedia = (q) => ({ matches: true, media: q, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {} });
+        try {
+            monter();
+            await screen.findByText('Facture 114');
+            expect(document.querySelector('table')).toBeNull();
+            expect(screen.getAllByRole('button', { name: /Relancer/ }).length).toBeGreaterThan(0);
+            expect(screen.getAllByText('Depuis').length).toBeGreaterThan(0);
+        } finally {
+            window.matchMedia = avant;
+        }
+    });
+
     test('erreur de chargement : message et bouton Réessayer', async () => {
         traitement.getListeTraitement.mockImplementation(() => Promise.reject(new Error('réseau')));
         monter();
