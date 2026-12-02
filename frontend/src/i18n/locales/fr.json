@@ -2856,5 +2856,12 @@
     "enRetard": "{{count}} en retard",
     "ouvrir": "Ouvrir",
     "toutATraiter": "Voir tout ce qui est à traiter"
+  },
+  "espaces": {
+    "titre": "Choisissez votre espace",
+    "sousTitre": "Chaque espace est une application complète, avec ses propres comptes et ses propres documents.",
+    "changer": "Changer d'espace",
+    "menu": "Espace",
+    "erreurChangement": "Impossible de changer d'espace pour le moment."
   }
 }

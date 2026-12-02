@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class DocumentPieceJointe extends Model
 {
+    use \App\Models\Concerns\AppartientAEspace;
     // Sans ça, Eloquent devine "document_piece_jointes" (seul "jointe" se met
     // au pluriel) au lieu de la vraie table "document_pieces_jointes" (voir la
     // migration create_document_pieces_jointes_table) — faisait échouer en 500

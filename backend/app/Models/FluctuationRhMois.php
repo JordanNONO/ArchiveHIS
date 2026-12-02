@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class FluctuationRhMois extends Model
 {
+    use \App\Models\Concerns\AppartientAEspace;
     protected $table = 'fluctuations_rh_mois';
 
     public const BROUILLON = 'brouillon';

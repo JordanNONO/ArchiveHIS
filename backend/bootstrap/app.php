@@ -18,7 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
     // pas de table sessions en base.
     ->withBroadcasting(
         __DIR__.'/../routes/channels.php',
-        attributes: ['middleware' => [AuthPersonnelMiddleware::class]],
+        attributes: ['middleware' => [\App\Http\Middleware\EspaceMiddleware::class, AuthPersonnelMiddleware::class]],
     )
     ->withMiddleware(function (Middleware $middleware) {
         //
@@ -30,7 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
             at: '*',
             headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO,
         );
-        $middleware->api(prepend:[AuthPersonnelMiddleware::class]);
+        // L'espace (HisDocs, Perstidoc, AG Doc) est fixé AVANT l'authentification : le compte lui-même est cherché dans cet espace.
+        $middleware->api(prepend:[\App\Http\Middleware\EspaceMiddleware::class, AuthPersonnelMiddleware::class]);
         // Accès par partie : refuse à un compte limité ce qui ne lui est pas accordé (voir AccesParPartieMiddleware).
         $middleware->api(append: [\App\Http\Middleware\AccesParPartieMiddleware::class]);
         $middleware->alias([

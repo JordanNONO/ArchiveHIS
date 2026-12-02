@@ -60,7 +60,9 @@ return [
             // mysqldump n'est pas sur le PATH sous XAMPP/Windows — sans ça,
             // spatie/laravel-backup échoue avec "'"mysqldump"' n'est pas reconnu".
             'dump' => [
-                'dump_binary_path' => env('MYSQLDUMP_BINARY_PATH', 'C:\\xampp\\mysql\\bin'),
+                // Sur Linux (le VPS) mysqldump est sur le PATH : le chemin XAMPP n'y existe pas
+                // et faisait échouer la sauvegarde. MYSQLDUMP_BINARY_PATH du .env reste prioritaire.
+                'dump_binary_path' => env('MYSQLDUMP_BINARY_PATH', PHP_OS_FAMILY === 'Windows' ? 'C:\\xampp\\mysql\\bin' : ''),
             ],
         ],
 

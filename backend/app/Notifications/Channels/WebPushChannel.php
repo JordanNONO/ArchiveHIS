@@ -51,7 +51,7 @@ class WebPushChannel
     {
         $base = rtrim((string) config('app.frontend_url'), '/');
         $absolu = fn (?string $lien) => $lien
-            ? (preg_match('#^https?://#', $lien) ? $lien : $base . $lien)
+            ? \App\Support\Espaces::lien(preg_match('#^https?://#', $lien) ? $lien : $base . $lien)
             : $base;
 
         $cible = $donnees['cible'] ?? CibleNotification::vous();

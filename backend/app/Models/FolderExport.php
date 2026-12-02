@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class FolderExport extends Model
 {
+    use \App\Models\Concerns\AppartientAEspace;
     use HasFactory;
 
     protected $fillable = [

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Message extends Model
 {
+    use \App\Models\Concerns\AppartientAEspace;
     protected $fillable = ['utilisateur_id', 'contenu', 'modifie_le'];
 
     protected $casts = ['modifie_le' => 'datetime'];

@@ -13,5 +13,5 @@ Bonjour {{ $prenom }}, votre compte sur <strong>HIS Archivage</strong>, la plate
 Mot de passe temporaire — à changer dès votre première connexion, depuis votre profil.
 </p>
 
-@include('emails.partials.cta', ['texte' => 'Se connecter à HIS Archivage', 'lien' => config('app.frontend_url') . '/login'])
+@include('emails.partials.cta', ['texte' => 'Se connecter à HIS Archivage', 'lien' => \App\Support\Espaces::lien(config('app.frontend_url') . '/login')])
 @endsection

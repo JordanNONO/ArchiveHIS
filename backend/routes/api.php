@@ -53,15 +53,13 @@ Route::group([
     // n'empêchait un essai illimité de mots de passe en boucle (force brute).
     Route::post('/', [AuthController::class, 'authenticate'])->withoutMiddleware([AuthPersonnelMiddleware::class])->middleware('throttle:5,1');
     Route::get('/me', [AuthController::class, 'me']);
+    Route::post('/espace', [AuthController::class, 'changerEspace']);
     Route::put('/update', [AuthController::class, 'update']);
     Route::post('/logout', [AuthController::class, 'logout']);
 });
 
-// Portail : connexion unique d'un Super Administrateur entre les installations
-// (config/portail.php). « echanger » est appelé AVANT la connexion, d'où l'absence d'auth.
-Route::get('/portail/applications', [\App\Http\Controllers\PortailController::class, 'applications']);
-Route::post('/portail/jeton', [\App\Http\Controllers\PortailController::class, 'jeton']);
-Route::post('/portail/echanger', [\App\Http\Controllers\PortailController::class, 'echanger'])->withoutMiddleware([AuthPersonnelMiddleware::class])->middleware('throttle:10,1');
+// Les espaces proposés à l'ouverture du site, avant la connexion.
+Route::get('/espaces', [AuthController::class, 'espaces'])->withoutMiddleware([AuthPersonnelMiddleware::class]);
 
 // Auto-inscription des comptes intervenant/bénéficiaire (pas de personnel interne),
 // vérifiée par code à usage unique avant toute création de compte.

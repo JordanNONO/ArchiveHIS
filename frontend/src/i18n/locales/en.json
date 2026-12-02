@@ -2856,5 +2856,12 @@
     "enRetard": "{{count}} overdue",
     "ouvrir": "Open",
     "toutATraiter": "See everything to process"
+  },
+  "espaces": {
+    "titre": "Choose your space",
+    "sousTitre": "Each space is a complete application, with its own accounts and its own documents.",
+    "changer": "Change space",
+    "menu": "Space",
+    "erreurChangement": "Unable to change space right now."
   }
 }

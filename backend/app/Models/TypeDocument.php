@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class TypeDocument extends Model
 {
+    use \App\Models\Concerns\AppartientAEspace;
     use HasFactory;
 
     protected $fillable = [

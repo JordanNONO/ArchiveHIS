@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class AppelTelephonique extends Model
 {
+    use \App\Models\Concerns\AppartientAEspace;
     use HasFactory;
 
     protected $table = 'appels_telephoniques';

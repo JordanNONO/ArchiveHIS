@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class DocumentVersion extends Model
 {
+    use \App\Models\Concerns\AppartientAEspace;
     use HasFactory;
 
     protected $fillable = [

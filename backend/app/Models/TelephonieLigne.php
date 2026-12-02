@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class TelephonieLigne extends Model
 {
+    use \App\Models\Concerns\AppartientAEspace;
     use HasFactory, SoftDeletes;
 
     protected $table = 'telephonie_lignes';

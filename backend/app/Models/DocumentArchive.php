@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Storage;
 
 class DocumentArchive extends Model
 {
+    use \App\Models\Concerns\AppartientAEspace;
     use HasFactory, SoftDeletes;
 
     protected $table = 'document_archives';

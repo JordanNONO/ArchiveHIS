@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Affectation extends Model
 {
+    use \App\Models\Concerns\AppartientAEspace;
     protected $fillable = [
         'intervenant_personnel_id',
         'beneficiaire_personnel_id',

@@ -19,7 +19,7 @@ Bonjour {{ $prenom }}, un administrateur vient de modifier votre rôle sur <stro
 Nouveau mot de passe généré pour l'occasion — à changer dès votre prochaine connexion, depuis votre profil.
 </p>
 
-@include('emails.partials.cta', ['texte' => 'Se connecter à HIS Archivage', 'lien' => config('app.frontend_url') . '/login'])
+@include('emails.partials.cta', ['texte' => 'Se connecter à HIS Archivage', 'lien' => \App\Support\Espaces::lien(config('app.frontend_url') . '/login')])
 
 <p style="font-size:11px;color:#9ca3af;line-height:1.5;margin:18px 0 0 0;text-align:center;">
 Si ce changement ne vous semble pas normal, contactez un administrateur avant de vous connecter.

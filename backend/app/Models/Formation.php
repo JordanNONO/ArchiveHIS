@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Formation extends Model
 {
+    use \App\Models\Concerns\AppartientAEspace;
     protected $fillable = [
         'titre',
         'description',

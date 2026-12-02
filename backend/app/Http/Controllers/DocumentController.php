@@ -716,7 +716,7 @@ class DocumentController extends Controller
             ]);
 
             $token = $share->genererAccesExterne();
-            $lien = rtrim(config('app.frontend_url'), '/') . '/partage/' . $token;
+            $lien = \App\Support\Espaces::lien(rtrim(config('app.frontend_url'), '/') . '/partage/' . $token);
 
             Mail::to($email)->send(new DocumentSharedExternalMail($document, $expediteur->nom, $message, $lien));
 
@@ -1451,7 +1451,7 @@ class DocumentController extends Controller
             'documentType' => $documentType,
             'editorConfig' => [
                 'mode' => 'edit',
-                'callbackUrl' => url("/api/documents/{$document->id}/onlyoffice-callback"),
+                'callbackUrl' => \App\Support\Espaces::lien(url("/api/documents/{$document->id}/onlyoffice-callback")),
                 'user' => [
                     'id' => (string) $utilisateur->id,
                     'name' => $utilisateur->nom,
@@ -1574,7 +1574,7 @@ class DocumentController extends Controller
             'documentType' => $documentType,
             'editorConfig' => [
                 'mode' => 'edit',
-                'callbackUrl' => url("/api/documents/{$document->id}/versions/{$version->id}/onlyoffice-callback"),
+                'callbackUrl' => \App\Support\Espaces::lien(url("/api/documents/{$document->id}/versions/{$version->id}/onlyoffice-callback")),
                 'user' => [
                     'id' => (string) $utilisateur->id,
                     'name' => $utilisateur->nom,

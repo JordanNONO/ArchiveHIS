@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import { FiLock } from "react-icons/fi"
 import { IoMailOutline } from "react-icons/io5"
 import { LuLoader2, LuEye, LuEyeOff, LuLock } from "react-icons/lu"
@@ -12,6 +12,8 @@ import LanguageSwitcher from '../components/LanguageSwitcher'
 import { demanderSplash, MODE_SPLASH_FIN } from '../utils/splash'
 import { deverrouillerAudio } from '../utils/sonSplash'
 import { EcranSplash } from '../components/accueil/SplashConnexion'
+import ChoixEspace from '../components/ChoixEspace'
+import { lireEspace, oublierEspace } from '../utils/espace'
 
 function Login() {
 	const { t } = useTranslation()
@@ -30,6 +32,10 @@ function Login() {
 	const [loading, setLoading] = useState(false)
 	const [showPassword, setShowPassword] = useState(false)
 	const [splashVisible, setSplashVisible] = useState(false)
+	// Trois espaces (HisDocs, Perstidoc, AG Doc) : on choisit d'abord, puis la connexion est celle d'aujourd'hui.
+	const [espace, setEspace] = useState(lireEspace())
+	const [sansChoix, setSansChoix] = useState(false)
+	const ignorerChoix = useCallback(() => setSansChoix(true), [])
 
 	function onChangeData(e) {
 		setUser((prevData) => ((
@@ -73,6 +79,8 @@ function Login() {
 			toast.warning(t('commun.champsObligatoires'))
 		}
 	}
+
+	if (!espace && !sansChoix) return <ChoixEspace onChoisi={setEspace} onIgnorer={ignorerChoix} />
 
 	return (
 		<div className='min-h-screen w-full flex flex-col lg:flex-row bg-background relative'>
@@ -187,6 +195,11 @@ function Login() {
 					<p className='text-center text-xs text-muted-foreground mt-8'>
 						{t('login.pasDeCompte')} <Link to='/inscription' className='text-primary hover:underline'>{t('login.creerCompte')}</Link>
 					</p>
+					{espace && (
+						<p className='text-center text-xs text-muted-foreground mt-3'>
+							<button type='button' onClick={() => { oublierEspace(); setEspace(null) }} className='text-primary hover:underline'>{t('espaces.changer')}</button>
+						</p>
+					)}
 				</div>
 			</div>
 			{splashVisible && <EcranSplash onTermine={() => { window.location.href = retourApresConnexion }} />}

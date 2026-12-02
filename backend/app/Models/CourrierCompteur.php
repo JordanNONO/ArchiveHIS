@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
  */
 class CourrierCompteur extends Model
 {
+    use \App\Models\Concerns\AppartientAEspace;
     protected $table = 'courrier_compteurs';
 
     protected $fillable = ['cle', 'valeur'];

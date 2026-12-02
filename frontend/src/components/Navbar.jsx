@@ -7,6 +7,7 @@ import LanguageSwitcher from './LanguageSwitcher';
 import RechercheGlobale from './RechercheGlobale';
 import { aLaPartie } from '../utils/acces';
 import CentreActivite from './CentreActivite';
+import SelecteurEspace from './SelecteurEspace';
 import { usePermissions } from '../hooks/usePermissions';
 import { pageCourante } from '../constants/navigation';
 
@@ -72,6 +73,7 @@ function Navbar({ toggleSidebar, compteurs = {} }) {
                     </>
                 ) : (
                     <>
+                        <SelecteurEspace />
                         <Link to='/formation' aria-label={t('navbar.aide')} title={t('navbar.aide')} className='flex h-10 w-10 items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground'>
                             <LuHelpCircle size={18} />
                         </Link>

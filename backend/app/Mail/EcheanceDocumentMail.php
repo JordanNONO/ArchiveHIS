@@ -54,7 +54,7 @@ class EcheanceDocumentMail extends Mailable
                 'quand' => EcheanceDocumentNotification::quand($this->joursRestants),
                 'dateFin' => $this->document->date_fin_validite->format('d/m/Y'),
                 'expire' => $this->joursRestants < 0,
-                'lien' => $this->pourLeSalarie ? "{$base}/mes-documents" : "{$base}/view/{$this->document->id}/{$extension}",
+                'lien' => \App\Support\Espaces::lien($this->pourLeSalarie ? "{$base}/mes-documents" : "{$base}/view/{$this->document->id}/{$extension}"),
                 'titre' => $this->joursRestants < 0 ? 'Document expiré' : 'Document à renouveler',
                 'tag' => 'NOTIF-ÉCHÉANCE',
             ],

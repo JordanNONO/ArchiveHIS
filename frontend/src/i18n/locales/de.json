@@ -2856,5 +2856,12 @@
     "enRetard": "{{count}} überfällig",
     "ouvrir": "Öffnen",
     "toutATraiter": "Alles Zu-Bearbeitende ansehen"
+  },
+  "espaces": {
+    "titre": "Wählen Sie Ihren Bereich",
+    "sousTitre": "Jeder Bereich ist eine vollständige Anwendung mit eigenen Konten und eigenen Dokumenten.",
+    "changer": "Bereich wechseln",
+    "menu": "Bereich",
+    "erreurChangement": "Der Bereich kann derzeit nicht gewechselt werden."
   }
 }
