@@ -12,6 +12,7 @@ use Database\Seeders\TypeDocumentSeeder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Prépare la base (vide) d'un nouvel espace : structure, données de départ
@@ -73,10 +74,10 @@ class InitialiserEspace extends Command
                     $this->line("Déjà présent : {$u['mail']}");
                     continue;
                 }
-                DB::table('utilisateurs')->insert($u);
+                DB::table('utilisateurs')->insert($this->colonnesDe('utilisateurs', $u));
                 foreach ($c['personnels'] as $p) {
                     // Les bureaux sont propres à chaque espace : le compte démarre sans bureau.
-                    DB::table('personnels')->insert(array_merge($p, ['bureau_id' => null]));
+                    DB::table('personnels')->insert($this->colonnesDe('personnels', array_merge($p, ['bureau_id' => null])));
                 }
                 foreach ($c['roles'] as $nomRole) {
                     $roleId = DB::table('roles')->where('nom', $nomRole)->value('id');
@@ -93,5 +94,11 @@ class InitialiserEspace extends Command
         $this->info("Espace {$espace['nom']} prêt.");
 
         return self::SUCCESS;
+    }
+
+    /** Ne garde que les colonnes qui existent dans la base cible (la base d'origine peut en avoir d'anciennes en trop). */
+    private function colonnesDe(string $table, array $ligne): array
+    {
+        return array_intersect_key($ligne, array_flip(Schema::getColumnListing($table)));
     }
 }
