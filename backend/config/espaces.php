@@ -24,11 +24,11 @@ return [
             'database' => null,
         ],
         'perstidoc' => [
-            'id' => 2, 'nom' => 'Perstidoc', 'sous_titre' => null, 'sigle' => 'PER', 'couleur' => '#1F8A77',
+            'id' => 2, 'nom' => 'Prestidocs', 'sous_titre' => null, 'sigle' => 'PER', 'couleur' => '#1F8A77',
             'database' => env('ESPACE_PERSTIDOC_DB'),
         ],
         'agdoc' => [
-            'id' => 3, 'nom' => 'AG Doc', 'sous_titre' => null, 'sigle' => 'AG', 'couleur' => '#C47F1E',
+            'id' => 3, 'nom' => 'AGDocs', 'sous_titre' => null, 'sigle' => 'AG', 'couleur' => '#C47F1E',
             'database' => env('ESPACE_AGDOC_DB'),
         ],
     ],

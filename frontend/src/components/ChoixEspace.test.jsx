@@ -8,8 +8,8 @@ jest.mock('../assets/his-badge.png', () => 'his.png');
 
 const ESPACES = [
     { id: 1, code: 'his', nom: 'HisDocs', sous_titre: 'Hetep Iaout Services', sigle: 'HIS', couleur: '#2B7BC4' },
-    { id: 2, code: 'perstidoc', nom: 'Perstidoc', sous_titre: 'Espace Perstidoc', sigle: 'PER', couleur: '#1F8A77' },
-    { id: 3, code: 'agdoc', nom: 'AG Doc', sous_titre: 'Espace AG Doc', sigle: 'AG', couleur: '#C47F1E' },
+    { id: 2, code: 'perstidoc', nom: 'Prestidocs', sous_titre: null, sigle: 'PER', couleur: '#1F8A77' },
+    { id: 3, code: 'agdoc', nom: 'AGDocs', sous_titre: null, sigle: 'AG', couleur: '#C47F1E' },
 ];
 
 describe('choix de l\'espace', () => {
@@ -24,8 +24,8 @@ describe('choix de l\'espace', () => {
         expect(screen.getByRole('status')).toBeInTheDocument();
         expect(await screen.findByText('HisDocs')).toBeInTheDocument();
         expect(screen.queryByRole('status')).not.toBeInTheDocument();
-        expect(screen.getByText('Perstidoc')).toBeInTheDocument();
-        fireEvent.click(screen.getByText('AG Doc'));
+        expect(screen.getByText('Prestidocs')).toBeInTheDocument();
+        fireEvent.click(screen.getByText('AGDocs'));
         expect(onChoisi).toHaveBeenCalledWith('agdoc');
         expect(espace.lireEspace()).toBe('agdoc');
     });

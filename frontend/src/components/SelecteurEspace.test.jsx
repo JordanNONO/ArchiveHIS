@@ -12,8 +12,8 @@ jest.mock('../utils/espace');
 const { usePermissions } = require('../hooks/usePermissions');
 const liste = [
     { code: 'his', nom: 'HisDocs', couleur: '#2B7BC4' },
-    { code: 'perstidoc', nom: 'Perstidoc', couleur: '#1F8A77' },
-    { code: 'agdoc', nom: 'AG Doc', couleur: '#C47F1E' },
+    { code: 'perstidoc', nom: 'Prestidocs', couleur: '#1F8A77' },
+    { code: 'agdoc', nom: 'AGDocs', couleur: '#C47F1E' },
 ];
 
 beforeEach(() => {
@@ -25,7 +25,7 @@ beforeEach(() => {
 test('un Super Administrateur voit les trois logos et change d\'espace en cliquant', async () => {
     usePermissions.mockReturnValue({ isSuperAdministrator: true });
     render(<SelecteurEspace />);
-    const perstidoc = await screen.findByRole('button', { name: 'Perstidoc' });
+    const perstidoc = await screen.findByRole('button', { name: 'Prestidocs' });
     expect(screen.getAllByRole('button')).toHaveLength(3);
     expect(screen.getByRole('button', { name: 'HisDocs' })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(perstidoc);

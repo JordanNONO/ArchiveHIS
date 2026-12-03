@@ -27,17 +27,17 @@ describe('espaces', () => {
 
     test("le nom affiché suit l'application choisie, HisDocs par défaut", () => {
         expect(nomEspace()).toBe('HisDocs');
-        choisirEspace('perstidoc', 'Perstidoc');
-        expect(nomEspace()).toBe('Perstidoc');
+        choisirEspace('perstidoc', 'Prestidocs');
+        expect(nomEspace()).toBe('Prestidocs');
         sessionStorage.removeItem('espace_nom');
         choisirEspace('agdoc');
-        expect(nomEspace()).toBe('AG Doc');
+        expect(nomEspace()).toBe('AGDocs');
     });
 
     test('la fin « Doc(s) » du nom est séparée pour être mise en or', () => {
         expect(decouperNom('HisDocs')).toEqual(['His', 'Docs']);
-        expect(decouperNom('Perstidoc')).toEqual(['Persti', 'doc']);
-        expect(decouperNom('AG Doc')).toEqual(['AG ', 'Doc']);
+        expect(decouperNom('Prestidocs')).toEqual(['Presti', 'docs']);
+        expect(decouperNom('AGDocs')).toEqual(['AG', 'Docs']);
         expect(decouperNom('Autre')).toEqual(['Autre', '']);
     });
 

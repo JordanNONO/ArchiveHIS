@@ -15,7 +15,7 @@ const CLE = 'espace';
 const CLE_NOM = 'espace_nom';
 
 /** Noms connus, pour un espace ouvert par un lien (?espace=) sans passer par l'écran de choix. */
-const NOMS = { his: 'HisDocs', perstidoc: 'Perstidoc', agdoc: 'AG Doc' };
+const NOMS = { his: 'HisDocs', perstidoc: 'Prestidocs', agdoc: 'AGDocs' };
 
 export function lireEspace() {
     try { return window.sessionStorage.getItem(CLE) || null; } catch { return null; }
