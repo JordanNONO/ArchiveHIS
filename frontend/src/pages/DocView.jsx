@@ -302,7 +302,7 @@ function DocView() {
     // ne s'applique pas.
     const [aLuDocumentEntier, setALuDocumentEntier] = useState(true);
     useEffect(() => {
-        setALuDocumentEntier(!['pdf', 'doc', 'docx'].includes((type || '').toLowerCase()));
+        setALuDocumentEntier(!['pdf', 'docx'].includes((type || '').toLowerCase()));
     }, [id, type]);
     // Un verrou posé depuis plus de 30 min est traité comme expiré côté
     // serveur (voir DocumentArchive::estVerrouille()) — même règle ici pour
@@ -1256,11 +1256,10 @@ function DocView() {
 
       switch (genre) {
         case 'office':
-          // Exception assumée pour Word : DocxReader signale la fin de
-          // lecture (onFinAtteinte), ce qu'OnlyOffice ne sait pas faire. Y
-          // renoncer débloquerait "Lu et approuvé" sans avoir lu le
-          // document — voir aLuDocumentEntier plus haut.
-          if (extension === 'doc' || extension === 'docx') {
+          // .docx : DocxReader signale la fin de lecture (onFinAtteinte), ce
+          // qu'OnlyOffice ne sait pas faire — voir aLuDocumentEntier plus haut.
+          // Les anciens .doc, illisibles pour DocxReader, passent par OnlyOffice.
+          if (extension === 'docx') {
             return <DocxReader fileUrl={lienFichier.affichage} onFinAtteinte={() => setALuDocumentEntier(true)} />;
           }
           return <ApercuOffice documentId={id} href={lienFichier.telechargement} />;

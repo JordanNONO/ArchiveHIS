@@ -44,14 +44,14 @@ function TableauTraitement({
     const etroit = useEcranEtroit();
     const colonnes = colonnesDe(famille, t, i18n);
     const peutRelancer = famille !== 'cheques' && !!droits?.relancer?.[famille];
-    const peutTraiter = (famille === 'appels' || famille === 'cheques') && !!droits?.traiter?.[famille];
+    const peutTraiter = !!droits?.traiter?.[famille];
+    const classeTraiter = peutRelancer ? classeBouton : classeBoutonPrincipal;
     const toutCoche = elements.length > 0 && elements.every((e) => selection.has(e.id));
 
     const menuDe = (e) => [
         { libelle: t('aTraiter.ouvrirDetail'), icone: <LuPanelRight size={15} />, onClick: () => onDetail(e) },
         { libelle: t('aTraiter.ouvrir'), icone: <LuExternalLink size={15} />, onClick: () => onOuvrir(e) },
         famille === 'appels' && e.telephone ? { libelle: t('aTraiter.rappeler', { tel: e.telephone }), icone: <LuPhone size={15} />, onClick: () => { window.location.href = `tel:${String(e.telephone).replace(/\s/g, '')}`; } } : null,
-        famille === 'appels' && peutTraiter ? { libelle: t('aTraiter.marquerTraite'), icone: <LuCheck size={15} />, onClick: () => onTraiter(e) } : null,
     ];
 
     if (etroit) {
@@ -113,8 +113,8 @@ function TableauTraitement({
                                             <LuBell size={14} aria-hidden='true' /> {t('aTraiter.relancer')}
                                         </button>
                                     )}
-                                    {famille === 'cheques' && peutTraiter && (
-                                        <button type='button' onClick={() => onTraiter(e)} className={`${classeBoutonPrincipal} h-9 flex-1 justify-center`}>
+                                    {peutTraiter && (
+                                        <button type='button' onClick={() => onTraiter(e)} className={`${classeTraiter} h-9 flex-1 justify-center`}>
                                             <LuCheck size={14} aria-hidden='true' /> {t('aTraiter.marquerTraite')}
                                         </button>
                                     )}
@@ -190,8 +190,8 @@ function TableauTraitement({
                                                 <LuBell size={14} aria-hidden='true' /> {t('aTraiter.relancer')}
                                             </button>
                                         )}
-                                        {famille === 'cheques' && peutTraiter && (
-                                            <button type='button' onClick={() => onTraiter(e)} className={classeBoutonPrincipal}>
+                                        {peutTraiter && (
+                                            <button type='button' onClick={() => onTraiter(e)} className={classeTraiter}>
                                                 <LuCheck size={14} aria-hidden='true' /> {t('aTraiter.marquerTraite')}
                                             </button>
                                         )}

@@ -66,7 +66,7 @@ class TraitementController extends Controller
         return [
             'familles' => ['documents' => $partie('documents'), 'courriers' => $partie('documents'), 'appels' => $a('gerer_appels') && $partie('appels'), 'cheques' => $partie('cheques')],
             'relancer' => ['documents' => $a('valider_documents'), 'courriers' => $a('traiter_courrier'), 'appels' => $a('gerer_appels')],
-            'traiter' => ['appels' => $a('gerer_appels'), 'cheques' => $a('gerer_cheques')],
+            'traiter' => ['documents' => $a('valider_documents'), 'courriers' => $a('traiter_courrier'), 'appels' => $a('gerer_appels'), 'cheques' => $a('gerer_cheques')],
         ];
     }
 

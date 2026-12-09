@@ -2786,6 +2786,8 @@
     "vide_cheques": "Ningún cheque por registrar.",
     "chargementEchoue": "No se pudo cargar la lista.",
     "reessayer": "Reintentar",
+    "confirmerValidation": "¿Validar este documento como tratado? Se avisará a las personas afectadas.",
+    "confirmerValidationN": "¿Validar estos {{count}} documentos como tratados? Se avisará a las personas afectadas.",
     "marqueTraite": "Marcado como tratado",
     "marquageEchoue": "No se pudo marcar este elemento como tratado.",
     "compteElements_one": "{{count}} elemento",

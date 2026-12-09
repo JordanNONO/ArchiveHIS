@@ -96,7 +96,7 @@ function VoletTraitement({ element, famille, droits, onFermer, onRelancer, onTra
     useEffect(() => { fenetreRef.current?.querySelector('[data-fermer]')?.focus(); }, [element.id]);
 
     const peutRelancer = !!type && !!droits?.relancer?.[famille];
-    const peutTraiter = (famille === 'appels' || famille === 'cheques') && !!droits?.traiter?.[famille];
+    const peutTraiter = !!droits?.traiter?.[famille];
     const lignes = infos(element, famille, t, i18n).filter(([, valeur]) => valeur !== null && valeur !== undefined && valeur !== '');
     const evenementRecu = {
         documents: 'aTraiter.histRecuDocument', courriers: 'aTraiter.histRecuCourrier', appels: 'aTraiter.histRecuAppel', cheques: 'aTraiter.histRecuCheque',

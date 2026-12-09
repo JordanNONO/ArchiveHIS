@@ -11,6 +11,7 @@ import VoletTraitement from '../components/traitement/VoletTraitement';
 import { getCompteursTraitement, getListeTraitement } from '../api/routes/traitement';
 import { marquerAppelTraite } from '../api/routes/appel';
 import { marquerChequeTraite } from '../api/routes/cheque';
+import { resoudreCourrier, transitionDocument } from '../api/routes/document';
 import { avecParamsGlobaux, remplacementSilencieux } from '../utils/paramsUrl';
 import { nomCategorie } from '../utils/libelleLocalise';
 import { FAMILLES, lienElement } from '../utils/traitement';
@@ -101,7 +102,7 @@ function ATraiter() {
     const droits = compteurs?.droits;
     const famillesVisibles = FAMILLES.filter((f) => (compteurs ? compteurs.droits.familles[f] : f !== 'appels'));
     const peutRelancer = famille !== 'cheques' && !!droits?.relancer?.[famille];
-    const peutTraiter = (famille === 'appels' || famille === 'cheques') && !!droits?.traiter?.[famille];
+    const peutTraiter = !!droits?.traiter?.[famille];
     const cleListe = donnees?.documents ? 'documents' : 'elements';
     const lignes = donnees ? (donnees[cleListe] || []) : [];
     const elementVolet = voletId !== null ? lignes.find((e) => e.id === voletId) : null;
@@ -212,14 +213,21 @@ function ATraiter() {
     }
 
     async function marquer(e) {
-        const appel = famille === 'appels' ? marquerAppelTraite : marquerChequeTraite;
-        const res = await appel(e.id).catch(() => null);
+        const appels = {
+            appels: () => marquerAppelTraite(e.id),
+            cheques: () => marquerChequeTraite(e.id),
+            courriers: () => resoudreCourrier(e.id, { etat_courrier: 'Traité' }),
+            documents: () => transitionDocument(e.id, { nouveau_statut: 'VALIDE_ET_TRAITE' }),
+        };
+        const res = await appels[famille]().catch(() => null);
         if (res?.ok) return null;
         const corps = res ? await res.json().catch(() => ({})) : {};
         return corps.error || t('aTraiter.marquageEchoue');
     }
 
     async function traiter(e) {
+        // Valider un document prévient les personnes concernées : on demande d'abord.
+        if (famille === 'documents' && !window.confirm(t('aTraiter.confirmerValidation'))) return;
         const echec = await marquer(e);
         if (echec) { toast.error(echec); return; }
         toast.success(t('aTraiter.marqueTraite'));
@@ -231,6 +239,7 @@ function ATraiter() {
 
     async function traiterSelection() {
         const ids = [...selection];
+        if (famille === 'documents' && !window.confirm(t('aTraiter.confirmerValidationN', { count: ids.length }))) return;
         let ok = 0;
         let derniereErreur = null;
         for (const id of ids) {

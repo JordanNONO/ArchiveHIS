@@ -2786,6 +2786,8 @@
     "vide_cheques": "No cheque to record.",
     "chargementEchoue": "The list could not be loaded.",
     "reessayer": "Try again",
+    "confirmerValidation": "Validate this document as handled? The people concerned will be notified.",
+    "confirmerValidationN": "Validate these {{count}} documents as handled? The people concerned will be notified.",
     "marqueTraite": "Marked as done",
     "marquageEchoue": "This item could not be marked as done.",
     "compteElements_one": "{{count}} item",

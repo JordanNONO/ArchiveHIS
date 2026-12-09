@@ -3133,6 +3133,8 @@
     "vide_cheques": "لا شيكات للتسجيل.",
     "chargementEchoue": "تعذّر تحميل القائمة.",
     "reessayer": "إعادة المحاولة",
+    "confirmerValidation": "هل تريد اعتماد هذه الوثيقة كمعالَجة؟ سيتم إشعار المعنيين.",
+    "confirmerValidationN": "هل تريد اعتماد هذه الوثائق ({{count}}) كمعالَجة؟ سيتم إشعار المعنيين.",
     "marqueTraite": "سُجّل كمعالَج",
     "marquageEchoue": "تعذّر تسجيل هذا العنصر كمعالَج.",
     "compteElements_zero": "{{count}} عنصر",

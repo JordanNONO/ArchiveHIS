@@ -2786,6 +2786,8 @@
     "vide_cheques": "Kein Scheck zu erfassen.",
     "chargementEchoue": "Die Liste konnte nicht geladen werden.",
     "reessayer": "Erneut versuchen",
+    "confirmerValidation": "Dieses Dokument als bearbeitet freigeben? Die betroffenen Personen werden benachrichtigt.",
+    "confirmerValidationN": "Diese {{count}} Dokumente als bearbeitet freigeben? Die betroffenen Personen werden benachrichtigt.",
     "marqueTraite": "Als erledigt markiert",
     "marquageEchoue": "Dieses Element konnte nicht als erledigt markiert werden.",
     "compteElements_one": "{{count}} Element",

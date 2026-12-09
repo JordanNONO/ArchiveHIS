@@ -6,10 +6,12 @@ import ATraiter from './ATraiter';
 import * as traitement from '../api/routes/traitement';
 import * as appel from '../api/routes/appel';
 import * as cheque from '../api/routes/cheque';
+import * as docApi from '../api/routes/document';
 
 jest.mock('../api/routes/traitement');
 jest.mock('../api/routes/appel');
 jest.mock('../api/routes/cheque');
+jest.mock('../api/routes/document');
 // Les toasts s'affichent dans un conteneur que ce test ne monte pas : on les espionne.
 jest.mock('react-toastify', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
 const { toast } = require('react-toastify');
@@ -28,7 +30,7 @@ const COMPTEURS = {
     droits: {
         familles: { documents: true, courriers: true, appels: true, cheques: true },
         relancer: { documents: true, courriers: true, appels: true },
-        traiter: { appels: true, cheques: true },
+        traiter: { documents: true, courriers: true, appels: true, cheques: true },
     },
 };
 
@@ -95,6 +97,8 @@ function installerServeur() {
     }));
     appel.marquerAppelTraite.mockImplementation(() => reponse({}));
     cheque.marquerChequeTraite.mockImplementation(() => reponse({}));
+    docApi.resoudreCourrier.mockImplementation(() => reponse({}));
+    docApi.transitionDocument.mockImplementation(() => reponse({}));
 }
 
 function monter(url = '/a-traiter') {
@@ -226,11 +230,32 @@ describe('page À traiter', () => {
         monter();
         fireEvent.click(await screen.findByRole('tab', { name: /^Appels/ }));
         await screen.findByText('Mme Rossi');
-        fireEvent.click(within(screen.getByText('Mme Rossi').closest('tr')).getByRole('button', { name: 'Autres actions' }));
-        fireEvent.click(await screen.findByRole('menuitem', { name: /Marquer traité/ }));
+        // Le bouton est à côté de « Relancer », plus caché dans le menu « ⋯ ».
+        fireEvent.click(within(screen.getByText('Mme Rossi').closest('tr')).getByRole('button', { name: /Marquer traité/ }));
         await waitFor(() => expect(appel.marquerAppelTraite).toHaveBeenCalledWith(1));
         await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Marqué traité'));
         await waitFor(() => expect(traitement.getListeTraitement.mock.calls.filter(([f]) => f === 'appels').length).toBeGreaterThan(1));
+    });
+
+    test('courriers : Marquer traité à côté de Relancer pose l\'état « Traité »', async () => {
+        monter();
+        fireEvent.click(await screen.findByRole('tab', { name: /^Courriers/ }));
+        await screen.findByText('Réponse mairie');
+        const ligne = screen.getByText('Réponse mairie').closest('tr');
+        expect(within(ligne).getByRole('button', { name: /Relancer/ })).toBeInTheDocument();
+        fireEvent.click(within(ligne).getByRole('button', { name: /Marquer traité/ }));
+        await waitFor(() => expect(docApi.resoudreCourrier).toHaveBeenCalledWith(11, { etat_courrier: 'Traité' }));
+    });
+
+    test('documents : Marquer traité demande confirmation avant de valider', async () => {
+        monter();
+        const ligne = (await screen.findByText('Facture 114')).closest('tr');
+        const confirmer = jest.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+        fireEvent.click(within(ligne).getByRole('button', { name: /Marquer traité/ }));
+        expect(docApi.transitionDocument).not.toHaveBeenCalled();
+        fireEvent.click(within(ligne).getByRole('button', { name: /Marquer traité/ }));
+        await waitFor(() => expect(docApi.transitionDocument).toHaveBeenCalledWith(1, { nouveau_statut: 'VALIDE_ET_TRAITE' }));
+        confirmer.mockRestore();
     });
 
     test('chèques : pas de relance, un bouton Marquer traité', async () => {

@@ -2786,6 +2786,8 @@
     "vide_cheques": "Aucun chèque à enregistrer.",
     "chargementEchoue": "Impossible de charger la liste.",
     "reessayer": "Réessayer",
+    "confirmerValidation": "Valider ce document comme traité ? Les personnes concernées seront prévenues.",
+    "confirmerValidationN": "Valider ces {{count}} documents comme traités ? Les personnes concernées seront prévenues.",
     "marqueTraite": "Marqué traité",
     "marquageEchoue": "Impossible de marquer cet élément comme traité.",
     "compteElements_one": "{{count}} élément",
