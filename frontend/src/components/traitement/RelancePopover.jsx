@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { messageErreur } from '../../utils/erreurs';
 import { useTranslation } from 'react-i18next';
 import { LuBell, LuLoader2 } from 'react-icons/lu';
 import { getDestinatairesTraitement, relancerTraitement } from '../../api/routes/traitement';
@@ -41,11 +42,11 @@ function Popover({ ancre, famille, elements, onFermer, onTermine }) {
             .then(async (res) => {
                 const corps = await res.json().catch(() => ({}));
                 if (annule) return;
-                if (!res.ok) { setErreur(corps.error || t('commun.erreurGenerique')); setGroupes([]); return; }
+                if (!res.ok) { setErreur(await messageErreur(res, corps)); setGroupes([]); return; }
                 setGroupes(corps.groupes || []);
                 setCoches(Object.fromEntries((corps.groupes || []).map((g) => [g.public, true])));
             })
-            .catch(() => { if (!annule) { setErreur(t('commun.erreurGenerique')); setGroupes([]); } });
+            .catch(async (erreur) => { const message = await messageErreur(erreur); if (!annule) { setErreur(message); setGroupes([]); } });
         return () => { annule = true; };
     }, [un, type, element.id, t]);
 
@@ -93,7 +94,9 @@ function Popover({ ancre, famille, elements, onFermer, onTermine }) {
             const res = await relancerTraitement({ type, id: e.id, publics: un ? publicsChoisis : [], message: un ? message : '' }).catch(() => null);
             // eslint-disable-next-line no-await-in-loop
             const corps = res ? await res.json().catch(() => ({})) : {};
-            resultats.push(res?.ok ? { id: e.id, relance: corps.relance, destinataires: corps.destinataires } : { id: e.id, erreur: corps.error || t('commun.erreurGenerique') });
+            // eslint-disable-next-line no-await-in-loop
+            const erreur = res?.ok ? null : await messageErreur(res, corps);
+            resultats.push(res?.ok ? { id: e.id, relance: corps.relance, destinataires: corps.destinataires } : { id: e.id, erreur });
         }
         setEnvoi(false);
 

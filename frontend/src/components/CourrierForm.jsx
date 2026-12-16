@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import MenuDeroulant from './MenuDeroulant'
 import { fermeUneFenetreOuQuitte, useConfirmerDepart } from '../contexts/GardeDepartContext'
 import { useConfirm } from '../contexts/ConfirmDialogContext'
+import { toastErreur } from '../utils/erreurs'
 import { useDropzone } from 'react-dropzone'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
@@ -365,7 +366,7 @@ function CourrierForm({ dialogId = 'nouveauCourrier', onArchive, courrierAModifi
       }
 
       if (res.status !== 201) {
-        toast.error(t('courrier.enregistrementEchoue'))
+        await toastErreur(res)
         return
       }
 
@@ -378,7 +379,8 @@ function CourrierForm({ dialogId = 'nouveauCourrier', onArchive, courrierAModifi
       // coupé, connexion TLS refusée par un pare-feu ou un antivirus...) —
       // contrairement à un refus du serveur, rien n'a été enregistré et il
       // suffit de réessayer. La saisie reste dans le formulaire.
-      toast.error(error instanceof TypeError ? t('courrier.connexionInterrompue') : t('courrier.enregistrementEchoue'))
+      if (error instanceof TypeError) toast.error(t('courrier.connexionInterrompue'))
+      else toastErreur(error)
     } finally {
       setEnvoiEnCours(false)
     }

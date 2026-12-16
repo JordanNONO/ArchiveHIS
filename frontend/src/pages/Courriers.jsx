@@ -22,6 +22,7 @@ import { PERIODE_VIDE, dateDansPeriode } from '../utils/periodes';
 import { usePermissions } from '../hooks/usePermissions';
 import { useConfirm } from '../contexts/ConfirmDialogContext';
 import { useColonnesPersonnalisees } from '../hooks/useColonnesPersonnalisees';
+import { toastErreur } from '../utils/erreurs';
 
 const COURRIERS_PAR_PAGE = 13;
 
@@ -461,7 +462,7 @@ function Courriers() {
       toast.success(t('courriers.courrierSupprime'));
       fetchCourriers();
     } else {
-      toast.error(t('commun.erreurGenerique'));
+      await toastErreur(res);
     }
   }
 
@@ -474,7 +475,7 @@ function Courriers() {
       toast.success(t('courriers.rappelEnvoye'));
     } else {
       const data = await res?.json().catch(() => ({}));
-      toast.error(data?.error || t('commun.erreurGenerique'));
+      await toastErreur(res, data);
     }
   }
 

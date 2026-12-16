@@ -1,4 +1,19 @@
 {
+  "erreurs": {
+    "sessionExpiree": "Your session has expired. Sign in again to continue.",
+    "nonAutorise": "You are not allowed to do this. Contact an administrator if you think this is a mistake.",
+    "introuvable": "Item not found: it may have been deleted or moved. Refresh the page.",
+    "conflit": "This action conflicts with the current state (item already exists or was already changed). Refresh the page.",
+    "tropVolumineux": "This file is too large to upload. Reduce or split it, then try again.",
+    "invalide": "Some of the information entered was rejected. Check the form fields.",
+    "verrouille": "This item is locked. Unlock it first.",
+    "tropDeDemandes": "Too many requests in a row. Wait a minute, then try again.",
+    "serveur": "The server ran into a problem. Try again in a moment.",
+    "referenceSupport": "If it keeps happening, give this code to support: {{reference}}",
+    "reseau": "Unable to connect. Check your network, then try again. Nothing was saved.",
+    "horsLigne": "You are offline. Reconnect to the internet, then try again.",
+    "inattendue": "This action did not go through. Try again, and if it continues, tell support."
+  },
   "deplacerDossier": {
     "titre": "Move \"{{nom}}\"",
     "choisirDestination": "Choose the destination folder.",

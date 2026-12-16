@@ -16,6 +16,7 @@ import FiltrePeriode from '../components/FiltrePeriode';
 import MenuDeroulant from '../components/MenuDeroulant';
 import { PERIODE_VIDE, dateDansPeriode } from '../utils/periodes';
 import Pagination from '../components/Pagination';
+import { toastErreur } from '../utils/erreurs';
 
 // Beaucoup d'appels reçus au quotidien — sans pagination, la liste s'étire
 // et faire défiler jusqu'en bas devient pénible (retour utilisateur). 13 par
@@ -201,7 +202,7 @@ function AppelsTelephoniques() {
       fetchAppels();
     } else {
       const data = await res?.json().catch(() => ({})) ?? {};
-      toast.error(data?.error || t('commun.erreurGenerique'));
+      await toastErreur(res, data);
     }
   }
 
@@ -213,7 +214,7 @@ function AppelsTelephoniques() {
       toast.success(t('appelsTelephoniques.appelSupprime'));
       fetchAppels();
     } else {
-      toast.error(t('commun.erreurGenerique'));
+      await toastErreur(res);
     }
   }
 
@@ -226,7 +227,7 @@ function AppelsTelephoniques() {
       toast.success(t('appelsTelephoniques.rappelEnvoye'));
     } else {
       const data = await res?.json().catch(() => ({}));
-      toast.error(data?.error || t('commun.erreurGenerique'));
+      await toastErreur(res, data);
     }
   }
 

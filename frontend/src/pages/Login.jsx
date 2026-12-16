@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react'
 import { FiLock } from "react-icons/fi"
+import { toastErreur } from '../utils/erreurs'
 import { IoMailOutline } from "react-icons/io5"
 import { LuLoader2, LuEye, LuEyeOff, LuLock } from "react-icons/lu"
 import { Link, useLocation } from 'react-router-dom'
@@ -72,7 +73,7 @@ function Login() {
 			}).catch((err) => {
 				setLoading(false)
 				console.log(err)
-				toast.error(t('commun.erreurGenerique'))
+				toastErreur(err)
 			})
 		} else {
 			toast.warning(t('commun.champsObligatoires'))

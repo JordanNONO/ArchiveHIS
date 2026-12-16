@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
+import { messageErreur } from '../utils/erreurs';
 import { LuBell, LuCheck, LuCheckCircle2, LuRefreshCw, LuSearch, LuX } from 'react-icons/lu';
 import MenuDeroulant from '../components/MenuDeroulant';
 import Pagination from '../components/Pagination';
@@ -222,7 +223,7 @@ function ATraiter() {
         const res = await appels[famille]().catch(() => null);
         if (res?.ok) return null;
         const corps = res ? await res.json().catch(() => ({})) : {};
-        return corps.error || t('aTraiter.marquageEchoue');
+        return await messageErreur(res, corps);
     }
 
     async function traiter(e) {

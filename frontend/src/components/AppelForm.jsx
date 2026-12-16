@@ -7,6 +7,7 @@ import { getPersonnels } from '../api/routes/personnel';
 import { getServicesMetier } from '../api/routes/serviceMetier';
 import { getDisplayName } from '../utils/common';
 import { filtrerParRequete } from '../utils/recherche';
+import { toastErreur } from '../utils/erreurs';
 
 const MODES_CONCERNE = [
   { valeur: 'une', icon: LuUser },
@@ -331,11 +332,11 @@ function AppelForm({ onEnregistre, historiqueAppels, appelAModifier, onModifie, 
         }
       } else {
         const data = await res.json().catch(() => ({}));
-        toast.error(data?.error || t('commun.erreurGenerique'));
+        await toastErreur(res, data);
       }
     } catch (error) {
       console.log(error);
-      toast.error(t('commun.erreurGenerique'));
+      toastErreur(error);
     } finally {
       setEnCours(false);
     }

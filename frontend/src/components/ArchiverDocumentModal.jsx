@@ -13,6 +13,7 @@ import FileContentPreview from './FileContentPreview';
 import DestinatairesNotificationField from './DestinatairesNotificationField';
 import AnalyserIaBouton from './AnalyserIaBouton';
 import { useConfirm } from '../contexts/ConfirmDialogContext';
+import { toastErreur } from '../utils/erreurs';
 
 const ACCEPT_FICHIER = {
     'application/pdf': ['.pdf'],
@@ -248,7 +249,7 @@ function ArchiverDocumentModal({ categories, categoriePreselectionnee, dialogId 
                     onArchive && onArchive();
                 } else {
                     const data = await res.json().catch(() => ({}));
-                    toast.error(data?.error || t('commun.erreurGenerique'));
+                    await toastErreur(res, data);
                 }
                 return;
             }
@@ -321,7 +322,7 @@ function ArchiverDocumentModal({ categories, categoriePreselectionnee, dialogId 
             }
         } catch (error) {
             console.log(error);
-            toast.error(t('commun.erreurGenerique'));
+            toastErreur(error);
         } finally {
             setArchivageEnCours(false);
         }

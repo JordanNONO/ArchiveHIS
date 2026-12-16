@@ -12,6 +12,7 @@ import { genererPdfCheque } from '../utils/courrierPdf';
 import { filtrerParRequete } from '../utils/recherche';
 import FilePreviewCard from './FilePreviewCard';
 import FileContentPreview from './FileContentPreview';
+import { toastErreur } from '../utils/erreurs';
 
 const MAX_CHEQUES_PAR_BORDEREAU = 5;
 
@@ -405,11 +406,11 @@ function ChequeForm({ onEnregistre, historiqueCheques, chequeAModifier, onModifi
         }
       } else {
         const data = await res.json().catch(() => ({}));
-        toast.error(data?.error || t('commun.erreurGenerique'));
+        await toastErreur(res, data);
       }
     } catch (error) {
       console.log(error);
-      toast.error(t('commun.erreurGenerique'));
+      toastErreur(error);
     } finally {
       setEnCours(false);
     }

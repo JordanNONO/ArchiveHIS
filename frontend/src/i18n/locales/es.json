@@ -1,4 +1,19 @@
 {
+  "erreurs": {
+    "sessionExpiree": "Su sesión ha caducado. Vuelva a iniciar sesión para continuar.",
+    "nonAutorise": "No tiene permiso para hacer esta acción. Contacte con un administrador si cree que es un error.",
+    "introuvable": "Elemento no encontrado: puede que se haya eliminado o movido. Actualice la página.",
+    "conflit": "Esta acción entra en conflicto con el estado actual (elemento ya existente o ya modificado). Actualice la página.",
+    "tropVolumineux": "Este archivo es demasiado grande para enviarlo. Redúzcalo o divídalo e inténtelo de nuevo.",
+    "invalide": "Parte de la información introducida ha sido rechazada. Revise los campos del formulario.",
+    "verrouille": "Este elemento está bloqueado. Desbloquéelo primero.",
+    "tropDeDemandes": "Demasiadas solicitudes seguidas. Espere un minuto e inténtelo de nuevo.",
+    "serveur": "El servidor ha tenido un problema. Inténtelo de nuevo en un momento.",
+    "referenceSupport": "Si continúa, comunique este código al soporte: {{reference}}",
+    "reseau": "No se puede conectar. Revise su red e inténtelo de nuevo. No se ha guardado nada.",
+    "horsLigne": "Está sin conexión. Vuelva a conectarse a internet e inténtelo de nuevo.",
+    "inattendue": "La acción no se completó. Inténtelo de nuevo y, si continúa, avise al soporte."
+  },
   "deplacerDossier": {
     "titre": "Mover «{{nom}}»",
     "choisirDestination": "Elige la carpeta de destino.",

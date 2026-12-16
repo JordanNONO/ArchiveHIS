@@ -16,6 +16,7 @@ import MenuDeroulant from '../components/MenuDeroulant';
 import { PERIODE_VIDE, dateDansPeriode } from '../utils/periodes';
 import { usePermissions } from '../hooks/usePermissions';
 import { nomCategorie, nomType } from '../utils/libelleLocalise';
+import { toastErreur } from '../utils/erreurs';
 
 function construireColonnes(t) {
   return [
@@ -352,7 +353,7 @@ function Cheques() {
     e.stopPropagation();
     const res = await getChequeScan(c.id).catch(() => null);
     if (!res?.ok) {
-      toast.error(t('commun.erreurGenerique'));
+      await toastErreur(res);
       return;
     }
     const blob = await res.blob();
@@ -369,7 +370,7 @@ function Cheques() {
       setChequeATraiter(null);
       fetchCheques();
     } else {
-      toast.error(t('commun.erreurGenerique'));
+      await toastErreur(res);
     }
   }
 
@@ -396,7 +397,7 @@ function Cheques() {
       fetchCheques();
     } else {
       const data = await res?.json().catch(() => ({}));
-      toast.error(data?.error || t('commun.erreurGenerique'));
+      await toastErreur(res, data);
     }
   }
 
@@ -415,7 +416,7 @@ function Cheques() {
       setChequeASupprimer(null);
       fetchCheques();
     } else {
-      toast.error(t('commun.erreurGenerique'));
+      await toastErreur(res);
     }
   }
 

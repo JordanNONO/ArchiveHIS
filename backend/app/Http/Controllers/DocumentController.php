@@ -652,7 +652,10 @@ class DocumentController extends Controller
         } catch (\Throwable $th) {
             DB::rollback();
             report($th);
-            return response()->json(['error' => "L'enregistrement du document a échoué. Réessayez dans quelques instants."], 500);
+            return response()->json([
+                'error' => "L'enregistrement du document a échoué. Réessayez dans quelques instants.",
+                'reference' => \App\Support\ReferenceErreur::de($th),
+            ], 500);
         }
     }
 

@@ -1,4 +1,19 @@
 {
+  "erreurs": {
+    "sessionExpiree": "Votre session a expiré. Reconnectez-vous pour continuer.",
+    "nonAutorise": "Vous n'avez pas le droit de faire cette action. Contactez un administrateur si vous pensez que c'est une erreur.",
+    "introuvable": "Élément introuvable : il a peut-être été supprimé ou déplacé. Actualisez la page.",
+    "conflit": "Cette action entre en conflit avec l'état actuel (élément déjà existant ou déjà modifié). Actualisez la page.",
+    "tropVolumineux": "Ce fichier est trop volumineux pour être envoyé. Réduisez-le ou découpez-le, puis réessayez.",
+    "invalide": "Certaines informations saisies sont refusées. Vérifiez les champs du formulaire.",
+    "verrouille": "Cet élément est verrouillé. Déverrouillez-le d'abord.",
+    "tropDeDemandes": "Trop de demandes d'affilée. Patientez une minute, puis réessayez.",
+    "serveur": "Le serveur a rencontré un problème. Réessayez dans un instant.",
+    "referenceSupport": "Si cela continue, communiquez ce code au support : {{reference}}",
+    "reseau": "Connexion impossible. Vérifiez votre réseau, puis réessayez. Rien n'a été enregistré.",
+    "horsLigne": "Vous êtes hors ligne. Reconnectez-vous à internet, puis réessayez.",
+    "inattendue": "Cette action n'a pas abouti. Réessayez, et si cela continue, prévenez le support."
+  },
   "deplacerDossier": {
     "titre": "Déplacer « {{nom}} »",
     "choisirDestination": "Choisissez le dossier de destination.",

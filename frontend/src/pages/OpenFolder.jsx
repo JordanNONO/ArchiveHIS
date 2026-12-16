@@ -39,6 +39,7 @@ import { useConfirm } from '../contexts/ConfirmDialogContext';
 import { useRappelConfidentialite } from '../hooks/useRappelConfidentialite';
 import { useRaccourci } from '../contexts/RaccourcisContext';
 import echo from '../utils/echo';
+import { toastErreur } from '../utils/erreurs';
 
 // Mêmes 4 niveaux que ArchiverDocumentModal.jsx (voir aussi DocumentController::store())
 // — dupliqué ici comme le reste de ce formulaire, voir la note en tête d'OpenFolder
@@ -258,12 +259,12 @@ function OpenFolder() {
                 // seul un toast générique s'affichait, donnant l'impression
                 // trompeuse que la création avait réussi puis "disparu".
                 const data = await res.json().catch(() => ({}));
-                toast.error(data?.error || t('commun.erreurGenerique'));
+                await toastErreur(res, data);
             }
         } catch (error) {
             setCreatingType(false);
             console.log(error);
-            toast.error(t('commun.erreurGenerique'));
+            toastErreur(error);
         }
     }
 
@@ -287,11 +288,11 @@ function OpenFolder() {
                 fetchDocuments();
             } else {
                 const data = await res.json().catch(() => ({}));
-                toast.error(data?.error || t('commun.erreurGenerique'));
+                await toastErreur(res, data);
             }
         } catch (error) {
             console.log(error);
-            toast.error(t('commun.erreurGenerique'));
+            toastErreur(error);
         }
     }
 
@@ -304,7 +305,7 @@ function OpenFolder() {
                 const data = await res.json();
                 toast.error(data?.error || t('home.telechargementEchoue'));
             }
-        }).catch(() => toast.error(t('commun.erreurGenerique')));
+        }).catch((erreur) => toastErreur(erreur));
     }
 
     function toggleFavoriCategorie() {
@@ -313,9 +314,9 @@ function OpenFolder() {
             if (res.status === 200) fetchDocuments();
             else {
                 const data = await res.json().catch(() => ({}));
-                toast.error(data?.error || t('commun.erreurGenerique'));
+                await toastErreur(res, data);
             }
-        }).catch(() => toast.error(t('commun.erreurGenerique')));
+        }).catch((erreur) => toastErreur(erreur));
     }
 
     function toggleVerrouilleCategorie() {
@@ -327,9 +328,9 @@ function OpenFolder() {
                 fetchDocuments();
             } else {
                 const data = await res.json().catch(() => ({}));
-                toast.error(data?.error || t('commun.erreurGenerique'));
+                await toastErreur(res, data);
             }
-        }).catch(() => toast.error(t('commun.erreurGenerique')));
+        }).catch((erreur) => toastErreur(erreur));
     }
 
     async function demanderTelechargementType(typeId, nomPersonneConcernee){
@@ -341,7 +342,7 @@ function OpenFolder() {
                 const data = await res.json();
                 toast.error(data?.error || t('home.telechargementEchoue'));
             }
-        }).catch(() => toast.error(t('commun.erreurGenerique')));
+        }).catch((erreur) => toastErreur(erreur));
     }
 
     async function removeSousDossier(type) {
@@ -352,11 +353,11 @@ function OpenFolder() {
                 fetchDocuments();
             } else {
                 const data = await res.json().catch(() => ({}));
-                toast.error(data?.error || t('commun.erreurGenerique'));
+                await toastErreur(res, data);
             }
         }).catch((err) => {
             console.log(err);
-            toast.error(t('commun.erreurGenerique'));
+            toastErreur(err);
         });
     }
 
@@ -461,7 +462,7 @@ function OpenFolder() {
                     if (uploadFileRef.current) uploadFileRef.current.close();
                 } else {
                     const data = await res.json().catch(() => ({}));
-                    toast.error(data?.error || t('commun.erreurGenerique'));
+                    await toastErreur(res, data);
                 }
                 return;
             }
@@ -499,7 +500,7 @@ function OpenFolder() {
             }
         } catch (error) {
             console.log(error);
-            toast.error(t('commun.erreurGenerique'));
+            toastErreur(error);
         } finally {
             setArchivageEnCours(false);
         }

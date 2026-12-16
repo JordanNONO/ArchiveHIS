@@ -1,4 +1,19 @@
 {
+  "erreurs": {
+    "sessionExpiree": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an, um fortzufahren.",
+    "nonAutorise": "Sie dürfen diese Aktion nicht ausführen. Wenden Sie sich an einen Administrator, falls Sie einen Fehler vermuten.",
+    "introuvable": "Element nicht gefunden: Es wurde möglicherweise gelöscht oder verschoben. Aktualisieren Sie die Seite.",
+    "conflit": "Diese Aktion steht im Konflikt mit dem aktuellen Stand (Element existiert bereits oder wurde bereits geändert). Aktualisieren Sie die Seite.",
+    "tropVolumineux": "Diese Datei ist zu groß zum Hochladen. Verkleinern oder teilen Sie sie und versuchen Sie es erneut.",
+    "invalide": "Einige eingegebene Angaben wurden abgelehnt. Prüfen Sie die Formularfelder.",
+    "verrouille": "Dieses Element ist gesperrt. Entsperren Sie es zuerst.",
+    "tropDeDemandes": "Zu viele Anfragen hintereinander. Warten Sie eine Minute und versuchen Sie es erneut.",
+    "serveur": "Der Server hat ein Problem festgestellt. Versuchen Sie es gleich noch einmal.",
+    "referenceSupport": "Wenn das Problem weiter besteht, nennen Sie dem Support diesen Code: {{reference}}",
+    "reseau": "Verbindung nicht möglich. Prüfen Sie Ihr Netzwerk und versuchen Sie es erneut. Es wurde nichts gespeichert.",
+    "horsLigne": "Sie sind offline. Stellen Sie die Internetverbindung wieder her und versuchen Sie es erneut.",
+    "inattendue": "Die Aktion ist nicht durchgegangen. Versuchen Sie es erneut und informieren Sie bei anhaltendem Problem den Support."
+  },
   "deplacerDossier": {
     "titre": "„{{nom}}“ verschieben",
     "choisirDestination": "Wählen Sie den Zielordner.",

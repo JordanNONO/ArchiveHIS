@@ -44,5 +44,20 @@ return Application::configure(basePath: dirname(__DIR__))
         );
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Chaque panne imprévue du serveur reçoit un code court, écrit dans le
+        // journal ET renvoyé à l'écran (voir App\Support\ReferenceErreur).
+        $exceptions->context(function (\Throwable $e) {
+            return \App\Support\ReferenceErreur::estPanne($e) ? ['reference' => \App\Support\ReferenceErreur::de($e)] : [];
+        });
+        $exceptions->render(function (\Throwable $e, Request $request) {
+            // En développement (debug), on garde la page d'erreur détaillée.
+            if (config('app.debug') || !($request->is('api/*') || $request->expectsJson()) || !\App\Support\ReferenceErreur::estPanne($e)) {
+                return null;
+            }
+
+            return response()->json([
+                'message' => 'Le serveur a rencontré un problème.',
+                'reference' => \App\Support\ReferenceErreur::de($e),
+            ], 500);
+        });
     })->create();
