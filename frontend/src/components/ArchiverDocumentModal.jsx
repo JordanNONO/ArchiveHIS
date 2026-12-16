@@ -287,6 +287,9 @@ function ArchiverDocumentModal({ categories, categoriePreselectionnee, dialogId 
                 }
             }
 
+            // Doublons laissés de côté par choix (« Annuler ») : ce ne sont pas des
+            // échecs, et on le dit — sinon la personne croit à une panne.
+            let doublonsIgnores = 0;
             if (doublons.length > 0) {
                 const veutContinuer = await confirm({
                     message: t('openFolder.doublonsDetectesLot', { count: doublons.length }),
@@ -302,11 +305,15 @@ function ArchiverDocumentModal({ categories, categoriePreselectionnee, dialogId 
                             console.log(error);
                         }
                     }
+                } else {
+                    doublonsIgnores = doublons.length;
                 }
             }
 
+            const echoues = selectedFiles.length - reussis - doublonsIgnores;
             if (reussis > 0) toast.success(t('openFolder.documentsArchives', { count: reussis }));
-            if (reussis < selectedFiles.length) toast.error(t('openFolder.certainsDocumentsEchoues', { count: selectedFiles.length - reussis }));
+            if (doublonsIgnores > 0) toast.info(t('openFolder.doublonsNonAjoutes', { count: doublonsIgnores }));
+            if (echoues > 0) toast.error(t('openFolder.certainsDocumentsEchoues', { count: echoues }));
             if (reussis > 0) {
                 reinitialiser();
                 document.getElementById(dialogId).close();

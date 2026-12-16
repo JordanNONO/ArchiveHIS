@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import MenuDeroulant from './MenuDeroulant'
 import { fermeUneFenetreOuQuitte, useConfirmerDepart } from '../contexts/GardeDepartContext'
+import { useConfirm } from '../contexts/ConfirmDialogContext'
 import { useDropzone } from 'react-dropzone'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
@@ -67,6 +68,7 @@ function SectionTitre({ icon: Icon, children }) {
  */
 function CourrierForm({ dialogId = 'nouveauCourrier', onArchive, courrierAModifier, onModifie }) {
   const { t } = useTranslation()
+  const confirm = useConfirm()
   const currentUserName = getDisplayName(JSON.parse(sessionStorage.getItem('user') || '{}'))
   const [personnels, setPersonnels] = useState([])
 
@@ -344,18 +346,22 @@ function CourrierForm({ dialogId = 'nouveauCourrier', onArchive, courrierAModifi
         texte_extrait: form.texte_extrait || undefined,
       }
 
-      const res = await createDocument(donnees, fichierAEnvoyer, piecesSupplementaires)
+      let res = await createDocument(donnees, fichierAEnvoyer, piecesSupplementaires)
 
       if (res.status === 409) {
         // Fichier strictement identique à un document déjà archivé (voir
-        // DocumentController::store()) — contrairement à ArchiverDocumentModal.jsx,
-        // pas de possibilité de forcer l'enregistrement quand même ici : juste
-        // prévenir que le document existe déjà. Jusqu'ici ce cas n'était pas
-        // géré du tout, laissant le formulaire échouer avec un message
-        // générique sans jamais pouvoir aboutir.
+        // DocumentController::store()) : on prévient, et la personne choisit
+        // d'enregistrer quand même — comme dans ArchiverDocumentModal.jsx. Sans ce
+        // choix, un courrier dont le scan ressemble à un autre ne pouvait jamais
+        // être enregistré.
         const { document_existant: doublon } = await res.json().catch(() => ({}))
-        toast.error(t('courrier.documentDejaExistant', { titre: doublon?.titre_document || '—' }))
-        return
+        const veutContinuer = await confirm({
+          message: t('courrier.documentDejaExistantQuestion', { titre: doublon?.titre_document || '—' }),
+          danger: false,
+          confirmLabel: t('openFolder.archiverQuandMeme'),
+        })
+        if (!veutContinuer) return
+        res = await createDocument({ ...donnees, ignorer_doublon: true }, fichierAEnvoyer, piecesSupplementaires)
       }
 
       if (res.status !== 201) {
