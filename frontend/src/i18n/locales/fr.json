@@ -12,7 +12,8 @@
     "referenceSupport": "Si cela continue, communiquez ce code au support : {{reference}}",
     "reseau": "Connexion impossible. Vérifiez votre réseau, puis réessayez. Rien n'a été enregistré.",
     "horsLigne": "Vous êtes hors ligne. Reconnectez-vous à internet, puis réessayez.",
-    "inattendue": "Cette action n'a pas abouti. Réessayez, et si cela continue, prévenez le support."
+    "inattendue": "Cette action n'a pas abouti. Réessayez, et si cela continue, prévenez le support.",
+    "codeTechnique": "(code {{code}})"
   },
   "deplacerDossier": {
     "titre": "Déplacer « {{nom}} »",

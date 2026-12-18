@@ -23,7 +23,7 @@ export async function messageErreur(source, corps) {
         if (typeof navigator !== 'undefined' && navigator.onLine === false) return t('horsLigne');
         // « Failed to fetch » : réseau coupé, pare-feu, antivirus… rien n'a été enregistré.
         if (!source || source instanceof TypeError) return t('reseau');
-        return t('inattendue');
+        return `${t('inattendue')} ${t('codeTechnique', { code: source.name || 'Error' })}`;
     }
 
     let donnees = corps;
@@ -56,7 +56,8 @@ export async function messageErreur(source, corps) {
     if (statut === 422) return t('invalide');
     if (statut === 423) return t('verrouille');
     if (statut === 429) return t('tropDeDemandes');
-    return t('inattendue');
+    // Code HTTP non prévu (400, 405, 408…) : on le montre, il dit où chercher.
+    return `${t('inattendue')} ${t('codeTechnique', { code: statut })}`;
 }
 
 /** Affiche le message d'erreur précis dans un toast (voir messageErreur). */

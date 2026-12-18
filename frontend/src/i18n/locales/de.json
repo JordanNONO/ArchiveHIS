@@ -12,7 +12,8 @@
     "referenceSupport": "Wenn das Problem weiter besteht, nennen Sie dem Support diesen Code: {{reference}}",
     "reseau": "Verbindung nicht möglich. Prüfen Sie Ihr Netzwerk und versuchen Sie es erneut. Es wurde nichts gespeichert.",
     "horsLigne": "Sie sind offline. Stellen Sie die Internetverbindung wieder her und versuchen Sie es erneut.",
-    "inattendue": "Die Aktion ist nicht durchgegangen. Versuchen Sie es erneut und informieren Sie bei anhaltendem Problem den Support."
+    "inattendue": "Die Aktion ist nicht durchgegangen. Versuchen Sie es erneut und informieren Sie bei anhaltendem Problem den Support.",
+    "codeTechnique": "(Code {{code}})"
   },
   "deplacerDossier": {
     "titre": "„{{nom}}“ verschieben",

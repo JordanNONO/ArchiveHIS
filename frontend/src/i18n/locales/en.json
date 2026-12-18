@@ -12,7 +12,8 @@
     "referenceSupport": "If it keeps happening, give this code to support: {{reference}}",
     "reseau": "Unable to connect. Check your network, then try again. Nothing was saved.",
     "horsLigne": "You are offline. Reconnect to the internet, then try again.",
-    "inattendue": "This action did not go through. Try again, and if it continues, tell support."
+    "inattendue": "This action did not go through. Try again, and if it continues, tell support.",
+    "codeTechnique": "(code {{code}})"
   },
   "deplacerDossier": {
     "titre": "Move \"{{nom}}\"",

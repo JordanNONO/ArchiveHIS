@@ -12,7 +12,8 @@
     "referenceSupport": "Si continúa, comunique este código al soporte: {{reference}}",
     "reseau": "No se puede conectar. Revise su red e inténtelo de nuevo. No se ha guardado nada.",
     "horsLigne": "Está sin conexión. Vuelva a conectarse a internet e inténtelo de nuevo.",
-    "inattendue": "La acción no se completó. Inténtelo de nuevo y, si continúa, avise al soporte."
+    "inattendue": "La acción no se completó. Inténtelo de nuevo y, si continúa, avise al soporte.",
+    "codeTechnique": "(código {{code}})"
   },
   "deplacerDossier": {
     "titre": "Mover «{{nom}}»",
