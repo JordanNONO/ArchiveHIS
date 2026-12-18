@@ -297,7 +297,10 @@ function CourrierForm({ dialogId = 'nouveauCourrier', onArchive, courrierAModifi
       const dateReferenceCourrier = sens === 'entrant' ? form.dateReception : form.dateEnvoi
       const resReference = await getProchaineReferenceCourrier(sens, dateReferenceCourrier || undefined)
       const { reference } = resReference.status === 200 ? await resReference.json() : { reference: `${sens === 'entrant' ? 'CRE' : 'CRS'}-${Date.now().toString(36).toUpperCase()}` }
-      const titre = `${sens === 'entrant' ? t('courrier.courrierEntrant') : t('courrier.courrierSortant')} — ${form.objet || reference}`
+      // Le titre reprend l'objet : on le plafonne à 255 caractères (la limite du serveur),
+      // sinon un objet long faisait refuser tout le courrier.
+      const titreComplet = `${sens === 'entrant' ? t('courrier.courrierEntrant') : t('courrier.courrierSortant')} — ${form.objet || reference}`
+      const titre = titreComplet.length > 255 ? `${titreComplet.slice(0, 254)}…` : titreComplet
 
       let fichierAEnvoyer = fichier
       if (sens === 'sortant') {
@@ -576,7 +579,7 @@ function CourrierForm({ dialogId = 'nouveauCourrier', onArchive, courrierAModifi
             <div className='rounded-xl border border-border/70 p-3.5 flex flex-col gap-3'>
               <div>
                 <label className={LABEL_CLASS}>{t('courrier.objet')} <span className='text-red-500'>*</span></label>
-                <input type='text' name='objet' value={form.objet} onChange={(e) => getFormData(e, setForm)} required className={INPUT_CLASS} />
+                <input type='text' name='objet' value={form.objet} onChange={(e) => getFormData(e, setForm)} required maxLength={255} className={INPUT_CLASS} />
               </div>
               <div>
                 <label className={LABEL_CLASS}>{t('courrier.contenu')}</label>

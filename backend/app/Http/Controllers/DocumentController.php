@@ -370,7 +370,7 @@ class DocumentController extends Controller
             // réclamation — distincte du libellé traduit affiché/injecté dans le PDF,
             // pour permettre de filtrer/grouper de façon fiable quelle que soit la
             // langue active au moment du dépôt.
-            'objet' => 'nullable|string|max:100',
+            'objet' => 'nullable|string|max:255',
             // Pas requis pour un courrier (sens_courrier renseigné) : la
             // référence est recalculée côté serveur juste plus bas
             // (genererReferenceCourrier), jamais celle envoyée par le client.
@@ -1880,7 +1880,7 @@ class DocumentController extends Controller
             // pour tout autre document, auquel cas ils restent tels quels
             // (voir $request->has(...) plus bas, même garde que
             // personnel_concerne_id juste au-dessus).
-            'objet' => 'nullable|string|max:100',
+            'objet' => 'nullable|string|max:255',
             'type_envoi' => 'nullable|string|max:100',
             'numero_recommande' => 'nullable|string|max:255',
             'nombre_documents' => 'nullable|integer|min:0',
