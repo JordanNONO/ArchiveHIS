@@ -295,6 +295,42 @@ class DocumentController extends Controller
         return response()->json(['message' => 'Partages marqués comme lus.'], 200);
     }
 
+    /**
+     * Les motifs de refus d'un dépôt, en clair et en français : c'est ce texte que
+     * la personne lit à l'écran (voir frontend/src/utils/erreurs.js). Sans eux,
+     * Laravel répond en anglais (« The file field must not be greater than 32048
+     * kilobytes ») ou, pire, l'écran n'affichait qu'une erreur générale.
+     */
+    private function messagesDepotDocument(bool $estSignalement): array
+    {
+        $tailleMax = $estSignalement ? '50 Mo' : '31 Mo';
+        $trop = "Ce fichier est trop volumineux (maximum {$tailleMax}). Réduisez-le ou découpez-le, puis réessayez.";
+        $format = "Ce type de fichier n'est pas accepté. Formats admis : PDF, Word, Excel, PowerPoint, OpenDocument, texte, images (JPG, PNG), audio et ZIP.";
+        $incomplet = "Le fichier n'est pas arrivé en entier sur le serveur (connexion trop lente, ou fichier trop lourd pour le serveur). Réessayez.";
+
+        return [
+            'category_id.required' => 'Choisissez le dossier où ranger le document.',
+            'category_id.exists' => "Ce dossier n'existe plus. Actualisez la page.",
+            'type_document_id.required' => 'Choisissez le sous-dossier où ranger le document.',
+            'type_document_id.exists' => "Ce sous-dossier n'existe plus ou n'appartient pas au dossier choisi. Actualisez la page.",
+            'titre.required' => 'Le titre est obligatoire.',
+            'titre.max' => 'Le titre est trop long (255 caractères au maximum).',
+            'auteur.required' => "L'auteur est obligatoire.",
+            'reference.required_without' => 'La référence est obligatoire.',
+            'file.required' => 'Joignez le fichier du document.',
+            'file.file' => $incomplet,
+            'file.uploaded' => $incomplet,
+            'file.max' => $trop,
+            'file.extensions' => $format,
+            'pieces_jointes.max' => 'Vous pouvez joindre 10 fichiers supplémentaires au plus.',
+            'pieces_jointes.*.file' => $incomplet,
+            'pieces_jointes.*.uploaded' => $incomplet,
+            'pieces_jointes.*.max' => $trop,
+            'pieces_jointes.*.extensions' => $format,
+            'destinataires_ids.*.exists' => "Une des personnes à prévenir n'existe plus. Actualisez la liste.",
+        ];
+    }
+
     public function store(Request $request, DocumentStatusService $documentStatusService)
     {
         // Un signalement (bénéficiaire) accepte aussi la photo comme preuve (voir
@@ -391,7 +427,7 @@ class DocumentController extends Controller
             // individuellement optionnel.
             'pieces_jointes' => 'nullable|array|max:10',
             'pieces_jointes.*' => str_replace('required|', '', $regleFichier),
-        ]);
+        ], $this->messagesDepotDocument($estSignalement));
 
         // Le gel d'un dossier (voir CategorieController::verrouiller) ne bloque
         // que l'archivage interne — jamais les dépôts externes (réclamation,

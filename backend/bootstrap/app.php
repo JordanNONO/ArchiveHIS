@@ -49,6 +49,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->context(function (\Throwable $e) {
             return \App\Support\ReferenceErreur::estPanne($e) ? ['reference' => \App\Support\ReferenceErreur::de($e)] : [];
         });
+        // Toute l'API répond en JSON, même quand l'appelant ne l'a pas demandé
+        // (Accept: application/json) : sinon un refus de validation (fichier trop
+        // lourd, extension non admise, champ manquant) devenait une REDIRECTION
+        // (302) vers la page précédente, et la personne ne voyait jamais le motif.
+        $exceptions->shouldRenderJsonWhen(fn (Request $request, \Throwable $e) => $request->is('api/*') || $request->expectsJson());
         $exceptions->render(function (\Throwable $e, Request $request) {
             // En développement (debug), on garde la page d'erreur détaillée.
             if (config('app.debug') || !($request->is('api/*') || $request->expectsJson()) || !\App\Support\ReferenceErreur::estPanne($e)) {
