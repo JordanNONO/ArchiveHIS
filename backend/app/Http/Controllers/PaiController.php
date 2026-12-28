@@ -35,27 +35,28 @@ class PaiController extends Controller
             ?? CategorieDocument::where('libelle_cat', self::LIBELLE_CATEGORIE_DEFAUT)->value('id');
     }
 
+    public const MESSAGE_OUVERTURE_RESERVEE = "L'ouverture des dossiers PAI est réservée aux personnes habilitées.";
+
     /**
-     * Un utilisateur avec une supervision transverse (secrétariat général) voit
-     * tous les dossiers ; un responsable de secteur ne voit que les siens.
+     * Règle d'accès (décision du 28/12/2026) : tout le personnel voit la LISTE
+     * des dossiers PAI ; OUVRIR un dossier (protocole, objectifs, documents,
+     * données de santé) ou le modifier demande la permission gerer_pai — peu
+     * importe qui en est le responsable de secteur. Même règle que le
+     * frontend (peutGererPai = administrateur ou gerer_pai).
      */
-    private function aSupervisionTransverse(Utilisateurs $utilisateur): bool
+    public static function peutOuvrir(Utilisateurs $utilisateur): bool
     {
-        if ($utilisateur->estAdministrateur()) {
-            return true;
-        }
-        return $utilisateur->roles()->where('code_role', 'EDITOR_ADMINISTRATIF')->exists();
+        return $utilisateur->estAdministrateur() || $utilisateur->hasPermission('gerer_pai');
     }
 
     public function index(Request $request)
     {
-        $utilisateur = auth('api')->user();
-
+        // Liste ouverte à tout le personnel (voir peutOuvrir) : elle ne porte que
+        // le titre, le bénéficiaire, le responsable et l'avancement. La
+        // description (texte libre, peut parler de la situation de la personne)
+        // n'est jointe que pour ceux qui ont le droit d'ouvrir le dossier.
+        $peutOuvrir = self::peutOuvrir(auth('api')->user());
         $requete = PaiDossier::with(['beneficiaire', 'responsableSecteur', 'objectifs']);
-
-        if (!$this->aSupervisionTransverse($utilisateur)) {
-            $requete->where('responsable_secteur_id', $utilisateur->id);
-        }
 
         if ($request->boolean('cloture')) {
             $requete->whereNotNull('date_cloture');
@@ -63,8 +64,12 @@ class PaiController extends Controller
             $requete->whereNull('date_cloture');
         }
 
-        $dossiers = $requete->orderByDesc('created_at')->get()->map(function (PaiDossier $dossier) {
-            return $this->formaterDossier($dossier);
+        $dossiers = $requete->orderByDesc('created_at')->get()->map(function (PaiDossier $dossier) use ($peutOuvrir) {
+            $data = $this->formaterDossier($dossier);
+            if (!$peutOuvrir) {
+                $data['description'] = null;
+            }
+            return $data;
         });
 
         return response()->json($dossiers, 200);
@@ -75,8 +80,8 @@ class PaiController extends Controller
         $utilisateur = auth('api')->user();
         $dossier = PaiDossier::with(['beneficiaire', 'responsableSecteur', 'creePar', 'objectifs.realisePar', 'protocoleMajPar', 'documents'])->findOrFail($id);
 
-        if (!$this->aSupervisionTransverse($utilisateur) && $dossier->responsable_secteur_id !== $utilisateur->id) {
-            return response()->json(['error' => "Vous n'avez pas accès à ce dossier."], 403);
+        if (!self::peutOuvrir($utilisateur)) {
+            return response()->json(['error' => self::MESSAGE_OUVERTURE_RESERVEE], 403);
         }
 
         return response()->json($this->formaterDossier($dossier, true), 200);
@@ -131,8 +136,8 @@ class PaiController extends Controller
         $utilisateur = auth('api')->user();
         $dossier = PaiDossier::findOrFail($id);
 
-        if (!$this->aSupervisionTransverse($utilisateur) && $dossier->responsable_secteur_id !== $utilisateur->id) {
-            return response()->json(['error' => "Vous n'avez pas accès à ce dossier."], 403);
+        if (!self::peutOuvrir($utilisateur)) {
+            return response()->json(['error' => self::MESSAGE_OUVERTURE_RESERVEE], 403);
         }
 
         $validated = $request->validate([
@@ -169,8 +174,8 @@ class PaiController extends Controller
         $utilisateur = auth('api')->user();
         $dossier = PaiDossier::findOrFail($id);
 
-        if (!$this->aSupervisionTransverse($utilisateur) && $dossier->responsable_secteur_id !== $utilisateur->id) {
-            return response()->json(['error' => "Vous n'avez pas accès à ce dossier."], 403);
+        if (!self::peutOuvrir($utilisateur)) {
+            return response()->json(['error' => self::MESSAGE_OUVERTURE_RESERVEE], 403);
         }
 
         $dossier->update(['date_cloture' => now()->toDateString()]);
@@ -182,8 +187,8 @@ class PaiController extends Controller
         $utilisateur = auth('api')->user();
         $dossier = PaiDossier::findOrFail($id);
 
-        if (!$this->aSupervisionTransverse($utilisateur) && $dossier->responsable_secteur_id !== $utilisateur->id) {
-            return response()->json(['error' => "Vous n'avez pas accès à ce dossier."], 403);
+        if (!self::peutOuvrir($utilisateur)) {
+            return response()->json(['error' => self::MESSAGE_OUVERTURE_RESERVEE], 403);
         }
 
         $dossier->update(['date_cloture' => null]);
@@ -254,8 +259,8 @@ class PaiController extends Controller
         $utilisateur = auth('api')->user();
         $dossier = PaiDossier::findOrFail($id);
 
-        if (!$this->aSupervisionTransverse($utilisateur) && $dossier->responsable_secteur_id !== $utilisateur->id) {
-            return response()->json(['error' => "Vous n'avez pas accès à ce dossier."], 403);
+        if (!self::peutOuvrir($utilisateur)) {
+            return response()->json(['error' => self::MESSAGE_OUVERTURE_RESERVEE], 403);
         }
 
         $validated = $request->validate([
@@ -271,13 +276,13 @@ class PaiController extends Controller
         return response()->json($this->formaterDossier($dossier->fresh(['beneficiaire', 'responsableSecteur', 'objectifs', 'protocoleMajPar']), true), 200);
     }
 
-    /** Dossier si l'utilisateur y a accès (supervision transverse ou responsable du dossier), sinon null. */
+    /** Dossier si l'utilisateur a le droit d'ouvrir les PAI (voir peutOuvrir), sinon null. */
     private function dossierAccessible(int $id): ?PaiDossier
     {
         $utilisateur = auth('api')->user();
         $dossier = PaiDossier::findOrFail($id);
 
-        if (!$this->aSupervisionTransverse($utilisateur) && $dossier->responsable_secteur_id !== $utilisateur->id) {
+        if (!self::peutOuvrir($utilisateur)) {
             return null;
         }
         return $dossier;
@@ -285,14 +290,14 @@ class PaiController extends Controller
 
     /**
      * Ouvre un document joint au dossier (PAI d'origine scanné ou Word). Même
-     * règle d'accès que show() : ces documents contiennent des informations de
-     * santé, ils ne sortent jamais d'un autre chemin que celui-ci.
+     * règle d'accès que show() (voir peutOuvrir) : ces documents contiennent des
+     * informations de santé, ils ne sortent jamais d'un autre chemin que celui-ci.
      */
     public function document(int $id, int $documentId)
     {
         $dossier = $this->dossierAccessible($id);
         if (!$dossier) {
-            return response()->json(['error' => "Vous n'avez pas accès à ce dossier."], 403);
+            return response()->json(['error' => self::MESSAGE_OUVERTURE_RESERVEE], 403);
         }
 
         $document = $dossier->documents()->findOrFail($documentId);
@@ -319,7 +324,7 @@ class PaiController extends Controller
     {
         $dossier = $this->dossierAccessible($id);
         if (!$dossier) {
-            return response()->json(['error' => "Vous n'avez pas accès à ce dossier."], 403);
+            return response()->json(['error' => self::MESSAGE_OUVERTURE_RESERVEE], 403);
         }
 
         $request->validate([
@@ -348,7 +353,7 @@ class PaiController extends Controller
     {
         $dossier = $this->dossierAccessible($id);
         if (!$dossier) {
-            return response()->json(['error' => "Vous n'avez pas accès à ce dossier."], 403);
+            return response()->json(['error' => self::MESSAGE_OUVERTURE_RESERVEE], 403);
         }
 
         $service->supprimer($dossier->documents()->findOrFail($documentId));
@@ -372,8 +377,8 @@ class PaiController extends Controller
         $utilisateur = auth('api')->user();
         $dossier = PaiDossier::findOrFail($dossierId);
 
-        if (!$this->aSupervisionTransverse($utilisateur) && $dossier->responsable_secteur_id !== $utilisateur->id) {
-            return response()->json(['error' => "Vous n'avez pas accès à ce dossier."], 403);
+        if (!self::peutOuvrir($utilisateur)) {
+            return response()->json(['error' => self::MESSAGE_OUVERTURE_RESERVEE], 403);
         }
 
         $validated = $request->validate([
@@ -392,8 +397,8 @@ class PaiController extends Controller
         $objectif = PaiObjectif::with('dossier')->findOrFail($objectifId);
         $dossier = $objectif->dossier;
 
-        if (!$this->aSupervisionTransverse($utilisateur) && $dossier->responsable_secteur_id !== $utilisateur->id) {
-            return response()->json(['error' => "Vous n'avez pas accès à ce dossier."], 403);
+        if (!self::peutOuvrir($utilisateur)) {
+            return response()->json(['error' => self::MESSAGE_OUVERTURE_RESERVEE], 403);
         }
 
         $validated = $request->validate([
@@ -418,8 +423,8 @@ class PaiController extends Controller
         $objectif = PaiObjectif::with('dossier')->findOrFail($objectifId);
         $dossier = $objectif->dossier;
 
-        if (!$this->aSupervisionTransverse($utilisateur) && $dossier->responsable_secteur_id !== $utilisateur->id) {
-            return response()->json(['error' => "Vous n'avez pas accès à ce dossier."], 403);
+        if (!self::peutOuvrir($utilisateur)) {
+            return response()->json(['error' => self::MESSAGE_OUVERTURE_RESERVEE], 403);
         }
 
         $nouvelEtat = !$objectif->fait;
@@ -444,8 +449,8 @@ class PaiController extends Controller
         $objectif = PaiObjectif::with('dossier')->findOrFail($objectifId);
         $dossier = $objectif->dossier;
 
-        if (!$this->aSupervisionTransverse($utilisateur) && $dossier->responsable_secteur_id !== $utilisateur->id) {
-            return response()->json(['error' => "Vous n'avez pas accès à ce dossier."], 403);
+        if (!self::peutOuvrir($utilisateur)) {
+            return response()->json(['error' => self::MESSAGE_OUVERTURE_RESERVEE], 403);
         }
 
         $objectif->delete();
@@ -453,20 +458,12 @@ class PaiController extends Controller
     }
 
     /**
-     * Compteurs agrégés pour la tuile du tableau de bord — mêmes règles de
-     * visibilité que index() (supervision transverse = tout, sinon seulement
-     * ses propres dossiers).
+     * Compteurs agrégés pour la tuile du tableau de bord — même visibilité
+     * que index() : tous les dossiers actifs, pour tout le personnel.
      */
     public function compteurs()
     {
-        $utilisateur = auth('api')->user();
-
-        $requete = PaiDossier::whereNull('date_cloture')->with('objectifs');
-        if (!$this->aSupervisionTransverse($utilisateur)) {
-            $requete->where('responsable_secteur_id', $utilisateur->id);
-        }
-
-        $dossiers = $requete->get();
+        $dossiers = PaiDossier::whereNull('date_cloture')->with('objectifs')->get();
         $enRetard = $dossiers->sum(fn (PaiDossier $d) => $d->objectifs->filter(fn (PaiObjectif $o) => $o->estEnRetard())->count());
 
         return response()->json([
@@ -499,9 +496,9 @@ class PaiController extends Controller
         ];
 
         if ($detaille) {
-            // Visible ici seulement : show() a déjà restreint l'accès au
-            // responsable du dossier et à la supervision transverse — les
-            // données de santé éventuelles ne sortent jamais dans index().
+            // Visible ici seulement : show() a déjà restreint l'accès aux
+            // personnes habilitées (voir peutOuvrir) — les données de santé
+            // éventuelles ne sortent jamais dans index().
             $data['hissap'] = $dossier->donnees_hissap;
             $data['protocole'] = $dossier->protocole;
             $data['protocole_maj_le'] = $dossier->protocole_maj_le?->toIso8601String();

@@ -60,6 +60,7 @@ function PaiDetail() {
     const { hasPermission, isAdministrator } = usePermissions();
     const peutGererPai = isAdministrator || hasPermission('gerer_pai');
     const [dossier, setDossier] = useState(null);
+    const [ouvertureRefusee, setOuvertureRefusee] = useState(false);
     const [loading, setLoading] = useState(true);
     const [nouvelObjectif, setNouvelObjectif] = useState({ description: '', echeance: '' });
     const [ajoutEnCours, setAjoutEnCours] = useState(false);
@@ -83,6 +84,9 @@ function PaiDetail() {
         getPaiDossier(id)
             .then(async (res) => {
                 if (res.status === 200) setDossier(await res.json());
+                // 403 : la liste est visible par tous, l'ouverture demande la
+                // permission gerer_pai — un écran clair plutôt qu'une page vide.
+                else if (res.status === 403) setOuvertureRefusee(true);
                 else toast.error("Ce dossier n'est pas accessible");
             })
             .catch(() => toast.error('Erreur de chargement'))
@@ -297,6 +301,16 @@ function PaiDetail() {
 
     if (loading) {
         return <div className='flex items-center justify-center py-16 text-muted-foreground'><LuLoader className='animate-spin' size={22} /></div>;
+    }
+    if (ouvertureRefusee) {
+        return (
+            <div className='max-w-md mx-auto py-16 flex flex-col items-center gap-3 text-center'>
+                <span className='flex h-11 w-11 items-center justify-center rounded-full bg-muted text-muted-foreground'><LuLock size={20} /></span>
+                <h2 className='text-base font-semibold text-foreground'>Ouverture réservée</h2>
+                <p className='text-sm text-muted-foreground'>L'ouverture des dossiers PAI est réservée aux personnes habilitées. Si vous devez y accéder, demandez à un administrateur la permission « Gérer les projets d'accompagnement individualisé (PAI) ».</p>
+                <button type='button' onClick={() => navigate('/pai')} className='mt-1 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors'>Retour à la liste</button>
+            </div>
+        );
     }
     if (!dossier) return null;
 

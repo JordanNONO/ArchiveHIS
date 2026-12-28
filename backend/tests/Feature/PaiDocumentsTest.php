@@ -181,24 +181,52 @@ class PaiDocumentsTest extends TestCase
         $this->assertSame(1, $dossier->documents()->count());
     }
 
-    public function test_le_document_n_est_lisible_que_par_le_responsable_ou_la_supervision(): void
+    public function test_le_dossier_et_ses_documents_ne_s_ouvrent_qu_avec_gerer_pai(): void
     {
         $this->administrateur();
+        // Le responsable du dossier lui-même n'ouvre rien sans la permission.
         $rs = Utilisateurs::factory()->create(['nom' => 'Ammara']);
-        $intrus = Utilisateurs::factory()->create();
+        $habilite = $this->utilisateurAvecPermission('gerer_pai');
         $this->classeur();
         $this->artisan('pai:importer-clients', ['source' => $this->source, '--responsables' => "{$this->source}/responsables.csv"]);
         $dossier = PaiDossier::where('code_client', 'CLI0126')->firstOrFail();
+        $this->assertSame($rs->id, $dossier->responsable_secteur_id);
         $document = $dossier->documents()->first();
 
-        $this->get("/api/pai/{$dossier->id}/documents/{$document->id}", $this->jeton($rs))
+        $this->get("/api/pai/{$dossier->id}/documents/{$document->id}", $this->jeton($habilite))
             ->assertOk()
             ->assertHeader('Content-Type', 'application/pdf');
-        $this->get("/api/pai/{$dossier->id}/documents/{$document->id}", $this->jeton($intrus))->assertForbidden();
+        $this->get("/api/pai/{$dossier->id}/documents/{$document->id}", $this->jeton($rs))->assertForbidden();
+        $this->getJson("/api/pai/{$dossier->id}", $this->jeton($rs))->assertForbidden();
 
-        $detail = $this->getJson("/api/pai/{$dossier->id}", $this->jeton($rs))->assertOk();
+        $detail = $this->getJson("/api/pai/{$dossier->id}", $this->jeton($habilite))->assertOk();
         $this->assertCount(2, $detail->json('documents'));
         $this->assertArrayNotHasKey('chemin', $detail->json('documents.0'), "le chemin de stockage ne sort jamais de l'API");
+    }
+
+    public function test_la_liste_est_visible_par_tous_sans_rien_de_sensible(): void
+    {
+        $this->administrateur();
+        $habilite = $this->utilisateurAvecPermission('gerer_pai');
+        $simple = Utilisateurs::factory()->create();
+        $dossier = PaiDossier::create([
+            'titre' => 'PAI — Liste', 'nom_beneficiaire' => 'Liste', 'responsable_secteur_id' => $habilite->id,
+            'categorie_id' => CategorieDocument::first()->id, 'date_ouverture' => now()->toDateString(), 'cree_par_id' => $habilite->id,
+            'description' => 'Situation de la personne', 'protocole' => ['sante' => ['pathologies' => 'confidentiel']],
+        ]);
+
+        $liste = $this->getJson('/api/pai', $this->jeton($simple))->assertOk();
+        $this->assertSame(['PAI — Liste'], array_column($liste->json(), 'titre'));
+        $this->assertNull($liste->json('0.description'), 'la description ne sort pas pour qui ne peut pas ouvrir');
+        $this->assertArrayNotHasKey('protocole', $liste->json('0'));
+        $this->assertArrayNotHasKey('documents', $liste->json('0'));
+        $this->getJson('/api/pai/compteurs', $this->jeton($simple))->assertOk()->assertJson(['dossiers_actifs' => 1]);
+
+        $this->getJson("/api/pai/{$dossier->id}", $this->jeton($simple))->assertForbidden();
+        $this->putJson("/api/pai/{$dossier->id}/protocole", ['protocole' => ['sante' => []]], $this->jeton($simple))->assertForbidden();
+
+        $this->assertSame('Situation de la personne', $this->getJson('/api/pai', $this->jeton($habilite))->assertOk()->json('0.description'));
+        $this->getJson("/api/pai/{$dossier->id}", $this->jeton($habilite))->assertOk();
     }
 
     public function test_ajout_et_suppression_exigent_gerer_pai(): void

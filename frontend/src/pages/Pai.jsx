@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { avecParamsGlobaux, remplacementSilencieux } from '../utils/paramsUrl';
-import { LuPlus, LuLoader, LuAlertTriangle, LuListChecks, LuArchive, LuSearch, LuFileUp } from 'react-icons/lu';
+import { LuPlus, LuLoader, LuAlertTriangle, LuListChecks, LuArchive, LuSearch, LuFileUp, LuLock } from 'react-icons/lu';
 import Breadcrumbs from '../components/Breadcrumbs';
 import { getPaiDossiers } from '../api/routes/pai';
 import { usePermissions } from '../hooks/usePermissions';
@@ -102,6 +102,16 @@ function Pai() {
                 </div>
             </div>
 
+            {/* Tout le personnel voit la liste ; seules les personnes habilitées
+                (permission gerer_pai) ouvrent un dossier — le serveur refuse de
+                toute façon l'ouverture, ce bandeau évite juste la surprise. */}
+            {!peutGererPai && dossiers.length > 0 && (
+                <p className='mb-4 flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground'>
+                    <LuLock size={13} className='shrink-0' />
+                    Vous voyez la liste des dossiers PAI. L'ouverture d'un dossier est réservée aux personnes habilitées.
+                </p>
+            )}
+
             {dossiers.length > 0 && (
                 <div className='relative mb-5 max-w-sm'>
                     <LuSearch size={15} className='absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground' />
@@ -131,12 +141,13 @@ function Pai() {
                 </div>
             ) : (
                 <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3'>
-                    {dossiersFiltres.map((d) => (
-                        <Link
-                            key={d.id}
-                            to={`/pai/${d.id}`}
-                            className='rounded-2xl border border-border bg-card p-4 flex flex-col gap-2.5 hover:border-primary/40 hover:shadow-sm transition-all'
-                        >
+                    {dossiersFiltres.map((d) => {
+                        const Carte = peutGererPai ? Link : 'div';
+                        const propsCarte = peutGererPai
+                            ? { to: `/pai/${d.id}`, className: 'rounded-2xl border border-border bg-card p-4 flex flex-col gap-2.5 hover:border-primary/40 hover:shadow-sm transition-all' }
+                            : { title: 'Ouverture réservée aux personnes habilitées', className: 'rounded-2xl border border-border bg-card p-4 flex flex-col gap-2.5 cursor-default' };
+                        return (
+                        <Carte key={d.id} {...propsCarte}>
                             <div className='flex items-start justify-between gap-2'>
                                 <h3 className='text-sm font-semibold text-foreground leading-snug'>{d.titre}</h3>
                                 {d.nb_objectifs_en_retard > 0 && (
@@ -163,8 +174,15 @@ function Pai() {
                                 <span className='text-[11px] text-muted-foreground'>{d.responsable_secteur?.nom}</span>
                                 <span className='text-[11px] font-medium text-muted-foreground tabular-nums'>{d.nb_objectifs_faits}/{d.nb_objectifs} réalisés</span>
                             </div>
-                        </Link>
-                    ))}
+                            {!peutGererPai && (
+                                <span className='inline-flex items-center gap-1 text-[11px] text-muted-foreground border-t border-border pt-2'>
+                                    <LuLock size={11} />
+                                    Ouverture réservée
+                                </span>
+                            )}
+                        </Carte>
+                        );
+                    })}
                 </div>
             )}
         </div>

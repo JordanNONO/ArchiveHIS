@@ -96,10 +96,8 @@ class HissapPaiController extends Controller
     {
         $dossier = PaiDossier::findOrFail($id);
         $utilisateur = auth('api')->user();
-        $supervision = $utilisateur->estAdministrateur()
-            || $utilisateur->roles()->where('code_role', 'EDITOR_ADMINISTRATIF')->exists();
-        if (!$supervision && $dossier->responsable_secteur_id !== $utilisateur->id) {
-            return response()->json(['error' => "Vous n'avez pas accès à ce dossier."], 403);
+        if (!PaiController::peutOuvrir($utilisateur)) {
+            return response()->json(['error' => PaiController::MESSAGE_OUVERTURE_RESERVEE], 403);
         }
         if (!$dossier->hissap_client_id) {
             return response()->json(['error' => "Ce dossier ne vient pas de HisSAP."], 422);
