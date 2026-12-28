@@ -25,6 +25,15 @@ class PaiController extends Controller
 {
     /** Catégorie par défaut d'un PAI — voir CategorieDocumentSeeder. */
     public const LIBELLE_CATEGORIE_DEFAUT = 'Gestion bénéficiaires & secteur';
+    /** Le code ne change pas quand on renomme la catégorie (en production elle s'affiche « RS_GESTION_DOCUMENTAIRE »). */
+    public const CODE_CATEGORIE_DEFAUT = 'GestionbenSecteur';
+
+    /** Id de la catégorie des PAI : par son code, sinon par son libellé d'origine. */
+    public static function categorieParDefautId(): ?int
+    {
+        return CategorieDocument::where('code', self::CODE_CATEGORIE_DEFAUT)->value('id')
+            ?? CategorieDocument::where('libelle_cat', self::LIBELLE_CATEGORIE_DEFAUT)->value('id');
+    }
 
     /**
      * Un utilisateur avec une supervision transverse (secrétariat général) voit
@@ -92,7 +101,7 @@ class PaiController extends Controller
             return response()->json(['error' => 'Indiquez le bénéficiaire concerné (nom, ou compte existant).'], 422);
         }
 
-        $categorieId = CategorieDocument::where('libelle_cat', self::LIBELLE_CATEGORIE_DEFAUT)->value('id');
+        $categorieId = self::categorieParDefautId();
         if (!$categorieId) {
             return response()->json(['error' => "Catégorie \"" . self::LIBELLE_CATEGORIE_DEFAUT . "\" introuvable — contactez un administrateur."], 500);
         }
@@ -203,7 +212,7 @@ class PaiController extends Controller
             return response()->json(['error' => 'Indiquez au moins le nom du bénéficiaire.'], 422);
         }
 
-        $categorieId = CategorieDocument::where('libelle_cat', self::LIBELLE_CATEGORIE_DEFAUT)->value('id');
+        $categorieId = self::categorieParDefautId();
         if (!$categorieId) {
             return response()->json(['error' => "Catégorie \"" . self::LIBELLE_CATEGORIE_DEFAUT . "\" introuvable — contactez un administrateur."], 500);
         }

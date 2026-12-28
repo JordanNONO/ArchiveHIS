@@ -3,7 +3,6 @@
 namespace App\Console\Commands;
 
 use App\Http\Controllers\PaiController;
-use App\Models\CategorieDocument;
 use App\Models\PaiDossier;
 use App\Models\Utilisateurs;
 use App\Services\PaiDocumentService;
@@ -40,7 +39,7 @@ class ImporterPaiClients extends Command
     {
         $aBlanc = (bool) $this->option('a-blanc');
 
-        $categorieId = CategorieDocument::where('libelle_cat', PaiController::LIBELLE_CATEGORIE_DEFAUT)->value('id');
+        $categorieId = PaiController::categorieParDefautId();
         if (!$categorieId) {
             $this->error('Catégorie "' . PaiController::LIBELLE_CATEGORIE_DEFAUT . '" introuvable — lancez les seeders de catégories.');
             return self::FAILURE;

@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Http\Controllers\PaiController;
-use App\Models\CategorieDocument;
 use App\Models\PaiDossier;
 use App\Models\Utilisateurs;
 use Illuminate\Support\Carbon;
@@ -93,7 +92,7 @@ class HissapPaiService
             $dossier = PaiDossier::where('hissap_client_id', $pai['client_id'])->lockForUpdate()->first();
 
             if (!$dossier) {
-                $categorieId = CategorieDocument::where('libelle_cat', PaiController::LIBELLE_CATEGORIE_DEFAUT)->value('id');
+                $categorieId = PaiController::categorieParDefautId();
                 if (!$categorieId) {
                     throw new RuntimeException('Catégorie "' . PaiController::LIBELLE_CATEGORIE_DEFAUT . '" introuvable — contactez un administrateur.');
                 }

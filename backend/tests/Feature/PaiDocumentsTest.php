@@ -121,6 +121,19 @@ class PaiDocumentsTest extends TestCase
         }
     }
 
+    public function test_la_categorie_est_retrouvee_par_son_code_meme_renommee(): void
+    {
+        // Production : la catégorie s'affiche « RS_GESTION_DOCUMENTAIRE », son code est resté le même.
+        CategorieDocument::query()->update(['code' => PaiController::CODE_CATEGORIE_DEFAUT, 'libelle_cat' => 'RS_GESTION_DOCUMENTAIRE']);
+        $this->administrateur();
+        $this->classeur();
+
+        $this->artisan('pai:importer-clients', ['source' => $this->source, '--responsables' => "{$this->source}/responsables.csv"])
+            ->assertSuccessful();
+
+        $this->assertSame(2, PaiDossier::count());
+    }
+
     public function test_import_rejoue_ne_cree_ni_doublon_ni_ne_defait_une_reaffectation(): void
     {
         $this->administrateur();
