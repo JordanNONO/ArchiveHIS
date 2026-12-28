@@ -5,7 +5,7 @@ import { toast } from 'react-toastify';
 import { LuLoader, LuPlus, LuAlertTriangle, LuCheck, LuTrash2, LuArchive, LuRotateCcw, LuPencil, LuX, LuDownload, LuRefreshCw, LuLock, LuClipboardList, LuChevronRight, LuFileText, LuUpload, LuExternalLink } from 'react-icons/lu';
 import Breadcrumbs from '../components/Breadcrumbs';
 import { useConfirm } from '../contexts/ConfirmDialogContext';
-import { getPaiDossier, createPaiObjectif, togglePaiObjectif, deletePaiObjectif, updatePaiObjectif, updatePaiDossier, cloturerPaiDossier, reouvrirPaiDossier, resynchroniserPaiDossier, urlDocumentPai, ajouterDocumentPai, supprimerDocumentPai } from '../api/routes/pai';
+import { getPaiDossier, createPaiObjectif, togglePaiObjectif, deletePaiObjectif, updatePaiObjectif, updatePaiDossier, cloturerPaiDossier, reouvrirPaiDossier, resynchroniserPaiDossier, getDocumentPai, ajouterDocumentPai, supprimerDocumentPai } from '../api/routes/pai';
 import { formaterTaille } from '../utils/piecesJointes';
 import { getPersonnels } from '../api/routes/personnel';
 import { genererPdfPai } from '../utils/paiPdf';
@@ -182,6 +182,37 @@ function PaiDetail() {
             toast.error("L'envoi a échoué");
         } finally {
             setEnvoiDocumentEnCours(false);
+        }
+    }
+
+    /**
+     * Ouvre un document joint : PDF et images dans un nouvel onglet, Word en
+     * téléchargement. Le fichier est récupéré avec le jeton de connexion puis
+     * affiché depuis la mémoire (un lien direct arriverait sans connexion).
+     */
+    async function ouvrirDocument(doc) {
+        const sAffiche = ['pdf', 'jpg', 'jpeg', 'png'].includes(doc.extension);
+        // Onglet ouvert tout de suite : après un await, le navigateur bloquerait la fenêtre.
+        const onglet = sAffiche ? window.open('', '_blank') : null;
+        try {
+            const res = await getDocumentPai(id, doc.id);
+            if (!res.ok) {
+                const data = await res.json().catch(() => ({}));
+                throw new Error(data?.error || "Le document n'a pas pu être ouvert");
+            }
+            const url = URL.createObjectURL(await res.blob());
+            if (onglet) {
+                onglet.location.href = url;
+            } else {
+                const a = window.document.createElement('a');
+                a.href = url;
+                a.download = doc.nom;
+                a.click();
+            }
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+        } catch (err) {
+            onglet?.close();
+            toast.error(err.message || "Le document n'a pas pu être ouvert");
         }
     }
 
@@ -381,14 +412,13 @@ function PaiDetail() {
                                             {d.ajoute_le ? ` · joint le ${new Date(d.ajoute_le).toLocaleDateString('fr-FR')}` : ''}
                                         </p>
                                     </div>
-                                    <a
-                                        href={urlDocumentPai(dossier.id, d.id)}
-                                        target='_blank'
-                                        rel='noopener noreferrer'
+                                    <button
+                                        type='button'
+                                        onClick={() => ouvrirDocument(d)}
                                         className='shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium hover:bg-muted transition-colors'
                                     >
-                                        <LuExternalLink size={13} /> Ouvrir
-                                    </a>
+                                        <LuExternalLink size={13} /> {['doc', 'docx'].includes(d.extension) ? 'Télécharger' : 'Ouvrir'}
+                                    </button>
                                     {peutGererPai && (
                                         <button onClick={() => retirerDocument(d)} title='Retirer ce document' className='shrink-0 text-muted-foreground hover:text-destructive transition-colors'>
                                             <LuTrash2 size={14} />

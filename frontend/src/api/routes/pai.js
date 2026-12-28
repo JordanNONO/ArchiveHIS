@@ -59,9 +59,10 @@ export async function updatePaiProtocole(id, protocole) {
     return await fetch(`${url}/${id}/protocole`, { ...meta, body: JSON.stringify({ protocole }), credentials: 'include' });
 }
 
-/** Adresse d'ouverture d'un document joint (nouvel onglet : l'authentification passe par le cookie). */
-export function urlDocumentPai(dossierId, documentId) {
-    return `${GET_PAI_API.url}/${dossierId}/documents/${documentId}`;
+/** Contenu d'un document joint. Il faut passer par un fetch (jeton dans l'en-tête) : un simple lien ne porterait pas la connexion. */
+export async function getDocumentPai(dossierId, documentId) {
+    const { url, ...meta } = GET_PAI_API;
+    return await fetch(`${url}/${dossierId}/documents/${documentId}`, { ...meta, credentials: 'include' });
 }
 
 /** Joint un fichier (PDF, Word ou image, 20 Mo max) au dossier. Multipart : pas de Content-Type, le navigateur pose la frontière. */
