@@ -59,6 +59,24 @@ export async function updatePaiProtocole(id, protocole) {
     return await fetch(`${url}/${id}/protocole`, { ...meta, body: JSON.stringify({ protocole }), credentials: 'include' });
 }
 
+/** Adresse d'ouverture d'un document joint (nouvel onglet : l'authentification passe par le cookie). */
+export function urlDocumentPai(dossierId, documentId) {
+    return `${GET_PAI_API.url}/${dossierId}/documents/${documentId}`;
+}
+
+/** Joint un fichier (PDF, Word ou image, 20 Mo max) au dossier. Multipart : pas de Content-Type, le navigateur pose la frontière. */
+export async function ajouterDocumentPai(dossierId, fichier) {
+    const { url, headers, ...meta } = GET_PAI_API;
+    const formData = new FormData();
+    formData.append('document', fichier);
+    return await fetch(`${url}/${dossierId}/documents`, { ...meta, method: 'POST', headers: { ...headers, Accept: 'application/json' }, body: formData, credentials: 'include' });
+}
+
+export async function supprimerDocumentPai(dossierId, documentId) {
+    const { url, ...meta } = GET_PAI_API;
+    return await fetch(`${url}/${dossierId}/documents/${documentId}`, { ...meta, method: 'DELETE', credentials: 'include' });
+}
+
 /** Compteurs agrégés (dossiers actifs, objectifs en retard) pour la tuile du tableau de bord. */
 export async function getPaiCompteurs() {
     const { url, ...meta } = PAI_COMPTEURS_API;

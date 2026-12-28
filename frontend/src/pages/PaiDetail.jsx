@@ -1,11 +1,12 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import MenuDeroulant from '../components/MenuDeroulant';
 import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { LuLoader, LuPlus, LuAlertTriangle, LuCheck, LuTrash2, LuArchive, LuRotateCcw, LuPencil, LuX, LuDownload, LuRefreshCw, LuLock, LuClipboardList, LuChevronRight } from 'react-icons/lu';
+import { LuLoader, LuPlus, LuAlertTriangle, LuCheck, LuTrash2, LuArchive, LuRotateCcw, LuPencil, LuX, LuDownload, LuRefreshCw, LuLock, LuClipboardList, LuChevronRight, LuFileText, LuUpload, LuExternalLink } from 'react-icons/lu';
 import Breadcrumbs from '../components/Breadcrumbs';
 import { useConfirm } from '../contexts/ConfirmDialogContext';
-import { getPaiDossier, createPaiObjectif, togglePaiObjectif, deletePaiObjectif, updatePaiObjectif, updatePaiDossier, cloturerPaiDossier, reouvrirPaiDossier, resynchroniserPaiDossier } from '../api/routes/pai';
+import { getPaiDossier, createPaiObjectif, togglePaiObjectif, deletePaiObjectif, updatePaiObjectif, updatePaiDossier, cloturerPaiDossier, reouvrirPaiDossier, resynchroniserPaiDossier, urlDocumentPai, ajouterDocumentPai, supprimerDocumentPai } from '../api/routes/pai';
+import { formaterTaille } from '../utils/piecesJointes';
 import { getPersonnels } from '../api/routes/personnel';
 import { genererPdfPai } from '../utils/paiPdf';
 import { usePermissions } from '../hooks/usePermissions';
@@ -74,6 +75,8 @@ function PaiDetail() {
     const [editionDossierEnCours, setEditionDossierEnCours] = useState(false);
     const [exportEnCours, setExportEnCours] = useState(false);
     const [synchroEnCours, setSynchroEnCours] = useState(false);
+    const [envoiDocumentEnCours, setEnvoiDocumentEnCours] = useState(false);
+    const champDocument = useRef(null);
 
     const fetchDossier = useCallback(() => {
         setLoading(true);
@@ -158,6 +161,35 @@ function PaiDetail() {
         } finally {
             setSynchroEnCours(false);
         }
+    }
+
+    async function envoyerDocument(e) {
+        const fichier = e.target.files?.[0];
+        // Remis à zéro pour pouvoir rechoisir le même fichier après une erreur.
+        e.target.value = '';
+        if (!fichier) return;
+        try {
+            setEnvoiDocumentEnCours(true);
+            const res = await ajouterDocumentPai(id, fichier);
+            if (res.status === 201) {
+                toast.success('Document joint');
+                fetchDossier();
+            } else {
+                const data = await res.json().catch(() => ({}));
+                toast.error(data?.error || Object.values(data?.errors || {})[0]?.[0] || "L'envoi a échoué");
+            }
+        } catch {
+            toast.error("L'envoi a échoué");
+        } finally {
+            setEnvoiDocumentEnCours(false);
+        }
+    }
+
+    async function retirerDocument(document) {
+        if (!await confirm({ message: `Retirer « ${document.nom} » de ce dossier ?`, danger: true })) return;
+        const res = await supprimerDocumentPai(id, document.id);
+        if (res.status === 200) fetchDossier();
+        else toast.error('Une erreur est survenue');
     }
 
     async function ajouterObjectif(e) {
@@ -311,6 +343,63 @@ function PaiDetail() {
                 </div>
                 <LuChevronRight size={16} className='text-muted-foreground shrink-0' />
             </button>
+
+            {((dossier.documents?.length ?? 0) > 0 || peutGererPai) && (
+                <div className='rounded-2xl border border-border bg-card overflow-hidden'>
+                    <div className='px-5 py-3.5 border-b border-border flex items-center justify-between gap-2'>
+                        <div>
+                            <h2 className='text-sm font-semibold text-foreground'>Documents</h2>
+                            <p className='text-[11px] text-muted-foreground'>PAI d'origine et pièces du dossier</p>
+                        </div>
+                        {peutGererPai && (
+                            <>
+                                <input ref={champDocument} type='file' accept='.pdf,.doc,.docx,.jpg,.jpeg,.png' onChange={envoyerDocument} className='hidden' />
+                                <button
+                                    type='button'
+                                    onClick={() => champDocument.current?.click()}
+                                    disabled={envoiDocumentEnCours}
+                                    className='inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium hover:bg-muted transition-colors disabled:opacity-50'
+                                >
+                                    {envoiDocumentEnCours ? <LuLoader size={13} className='animate-spin' /> : <LuUpload size={13} />} {envoiDocumentEnCours ? 'Envoi...' : 'Joindre'}
+                                </button>
+                            </>
+                        )}
+                    </div>
+                    {(dossier.documents?.length ?? 0) === 0 ? (
+                        <p className='text-sm text-muted-foreground text-center py-8'>Aucun document joint</p>
+                    ) : (
+                        <div className='divide-y divide-border'>
+                            {dossier.documents.map((d) => (
+                                <div key={d.id} className='flex items-center gap-3 px-5 py-3'>
+                                    <span className='shrink-0 w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center'>
+                                        <LuFileText size={16} />
+                                    </span>
+                                    <div className='flex-1 min-w-0'>
+                                        <p className='text-sm text-foreground truncate' title={d.nom}>{d.nom}</p>
+                                        <p className='text-[11px] text-muted-foreground mt-0.5'>
+                                            {d.extension?.toUpperCase()} · {formaterTaille(d.taille)}
+                                            {d.ajoute_le ? ` · joint le ${new Date(d.ajoute_le).toLocaleDateString('fr-FR')}` : ''}
+                                        </p>
+                                    </div>
+                                    <a
+                                        href={urlDocumentPai(dossier.id, d.id)}
+                                        target='_blank'
+                                        rel='noopener noreferrer'
+                                        className='shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium hover:bg-muted transition-colors'
+                                    >
+                                        <LuExternalLink size={13} /> Ouvrir
+                                    </a>
+                                    {peutGererPai && (
+                                        <button onClick={() => retirerDocument(d)} title='Retirer ce document' className='shrink-0 text-muted-foreground hover:text-destructive transition-colors'>
+                                            <LuTrash2 size={14} />
+                                        </button>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            )}
 
             {dossier.hissap && (
                 <div className='rounded-2xl border border-border bg-card overflow-hidden'>

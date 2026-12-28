@@ -26,6 +26,7 @@ class PaiDossier extends Model
         'date_cloture',
         'cree_par_id',
         'hissap_client_id',
+        'code_client',
         'hissap_pai_id',
         'donnees_hissap',
         'hissap_empreinte',
@@ -76,6 +77,11 @@ class PaiDossier extends Model
     public function protocoleMajPar(): BelongsTo
     {
         return $this->belongsTo(Utilisateurs::class, 'protocole_maj_par_id');
+    }
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(PaiDocument::class)->orderBy('id');
     }
 
     public function objectifs(): HasMany

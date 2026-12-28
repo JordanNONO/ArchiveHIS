@@ -327,6 +327,11 @@ Route::post('/pai/{id}/resynchroniser', [HissapPaiController::class, 'resynchron
 Route::get('/pai/{id}', [PaiController::class, 'show']);
 Route::put('/pai/{id}', [PaiController::class, 'updateDossier'])->middleware('permission:gerer_pai');
 Route::put('/pai/{id}/protocole', [PaiController::class, 'updateProtocole'])->middleware('permission:gerer_pai');
+// Documents joints (PAI d'origine) : lecture ouverte à qui a accès au dossier
+// (vérifié dans le contrôleur), ajout/suppression réservés à gerer_pai.
+Route::get('/pai/{id}/documents/{documentId}', [PaiController::class, 'document']);
+Route::post('/pai/{id}/documents', [PaiController::class, 'storeDocument'])->middleware('permission:gerer_pai');
+Route::delete('/pai/{id}/documents/{documentId}', [PaiController::class, 'destroyDocument'])->middleware('permission:gerer_pai');
 Route::post('/pai/{id}/cloturer', [PaiController::class, 'cloturer'])->middleware('permission:gerer_pai');
 Route::post('/pai/{id}/reouvrir', [PaiController::class, 'reouvrir'])->middleware('permission:gerer_pai');
 Route::post('/pai/{id}/objectifs', [PaiController::class, 'storeObjectif'])->middleware('permission:gerer_pai');

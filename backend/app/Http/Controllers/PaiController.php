@@ -3,11 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\CategorieDocument;
+use App\Models\PaiDocument;
 use App\Models\PaiDossier;
 use App\Models\PaiObjectif;
 use App\Models\Utilisateurs;
+use App\Services\PaiDocumentService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\HeaderUtils;
+use Symfony\Component\Mime\MimeTypes;
 
 /**
  * Suivi des PAI (Projets d'Accompagnement Individualisé) — des dossiers qui
@@ -58,7 +64,7 @@ class PaiController extends Controller
     public function show(int $id)
     {
         $utilisateur = auth('api')->user();
-        $dossier = PaiDossier::with(['beneficiaire', 'responsableSecteur', 'creePar', 'objectifs.realisePar', 'protocoleMajPar'])->findOrFail($id);
+        $dossier = PaiDossier::with(['beneficiaire', 'responsableSecteur', 'creePar', 'objectifs.realisePar', 'protocoleMajPar', 'documents'])->findOrFail($id);
 
         if (!$this->aSupervisionTransverse($utilisateur) && $dossier->responsable_secteur_id !== $utilisateur->id) {
             return response()->json(['error' => "Vous n'avez pas accès à ce dossier."], 403);
@@ -256,6 +262,101 @@ class PaiController extends Controller
         return response()->json($this->formaterDossier($dossier->fresh(['beneficiaire', 'responsableSecteur', 'objectifs', 'protocoleMajPar']), true), 200);
     }
 
+    /** Dossier si l'utilisateur y a accès (supervision transverse ou responsable du dossier), sinon null. */
+    private function dossierAccessible(int $id): ?PaiDossier
+    {
+        $utilisateur = auth('api')->user();
+        $dossier = PaiDossier::findOrFail($id);
+
+        if (!$this->aSupervisionTransverse($utilisateur) && $dossier->responsable_secteur_id !== $utilisateur->id) {
+            return null;
+        }
+        return $dossier;
+    }
+
+    /**
+     * Ouvre un document joint au dossier (PAI d'origine scanné ou Word). Même
+     * règle d'accès que show() : ces documents contiennent des informations de
+     * santé, ils ne sortent jamais d'un autre chemin que celui-ci.
+     */
+    public function document(int $id, int $documentId)
+    {
+        $dossier = $this->dossierAccessible($id);
+        if (!$dossier) {
+            return response()->json(['error' => "Vous n'avez pas accès à ce dossier."], 403);
+        }
+
+        $document = $dossier->documents()->findOrFail($documentId);
+        $disque = Storage::disk(config('filesystems.document_disk'));
+        if (!$disque->exists($document->chemin)) {
+            return response()->json(['error' => 'Le fichier est introuvable sur le serveur.'], 404);
+        }
+
+        $extension = $document->extension();
+        $mime = MimeTypes::getDefault()->getMimeTypes($extension)[0] ?? 'application/octet-stream';
+        // PDF et images s'affichent dans l'onglet ; un Word se télécharge.
+        $disposition = in_array($extension, ['pdf', 'jpg', 'jpeg', 'png'], true)
+            ? HeaderUtils::DISPOSITION_INLINE
+            : HeaderUtils::DISPOSITION_ATTACHMENT;
+        $nom = $document->nom_original ?: "pai_{$dossier->id}.{$extension}";
+
+        return response($disque->get($document->chemin))
+            ->header('Content-Type', $mime)
+            ->header('Content-Disposition', HeaderUtils::makeDisposition($disposition, $nom, Str::ascii($nom)))
+            ->header('X-Content-Type-Options', 'nosniff');
+    }
+
+    public function storeDocument(Request $request, int $id, PaiDocumentService $service)
+    {
+        $dossier = $this->dossierAccessible($id);
+        if (!$dossier) {
+            return response()->json(['error' => "Vous n'avez pas accès à ce dossier."], 403);
+        }
+
+        $request->validate([
+            'document' => 'required|file|mimes:' . implode(',', PaiDocumentService::EXTENSIONS) . '|max:20480',
+        ], [
+            'document.required' => 'Choisissez un fichier à joindre.',
+            'document.mimes' => 'Format non accepté (PDF, Word ou image uniquement).',
+            'document.max' => 'Ce fichier dépasse 20 Mo.',
+            'document.uploaded' => "Le fichier n'a pas pu être envoyé (trop lourd ?).",
+        ]);
+
+        $fichier = $request->file('document');
+        // Le nom d'origine sert d'étiquette et de nom de téléchargement : sans
+        // chemin, et plafonné à la taille de la colonne.
+        $nom = Str::limit(basename(str_replace('\\', '/', $fichier->getClientOriginalName())), 200, '');
+        $document = $service->attacher($dossier, $fichier->getRealPath(), $nom, auth('api')->user());
+
+        if (!$document) {
+            return response()->json(['error' => 'Ce document est déjà joint à ce dossier.'], 422);
+        }
+
+        return response()->json($this->formaterDocument($document), 201);
+    }
+
+    public function destroyDocument(int $id, int $documentId, PaiDocumentService $service)
+    {
+        $dossier = $this->dossierAccessible($id);
+        if (!$dossier) {
+            return response()->json(['error' => "Vous n'avez pas accès à ce dossier."], 403);
+        }
+
+        $service->supprimer($dossier->documents()->findOrFail($documentId));
+        return response()->json(['message' => 'Document supprimé.'], 200);
+    }
+
+    private function formaterDocument(PaiDocument $document): array
+    {
+        return [
+            'id' => $document->id,
+            'nom' => $document->nom_original,
+            'taille' => $document->taille,
+            'extension' => $document->extension(),
+            'ajoute_le' => $document->created_at?->toIso8601String(),
+        ];
+    }
+
     public function storeObjectif(Request $request, int $dossierId)
     {
         $utilisateur = auth('api')->user();
@@ -395,6 +496,7 @@ class PaiController extends Controller
             $data['protocole'] = $dossier->protocole;
             $data['protocole_maj_le'] = $dossier->protocole_maj_le?->toIso8601String();
             $data['protocole_maj_par'] = $dossier->protocoleMajPar?->nom;
+            $data['documents'] = $dossier->documents->map(fn (PaiDocument $d) => $this->formaterDocument($d))->values();
             $data['objectifs'] = $objectifs->sortBy('echeance')->values()->map(fn (PaiObjectif $o) => [
                 'id' => $o->id,
                 'description' => $o->description,
