@@ -110,6 +110,7 @@ class PaiDocumentsTest extends TestCase
         $this->assertSame('Ammara KRIM', $krim->nom_beneficiaire);
         $this->assertSame($rs->id, $krim->responsable_secteur_id);
         $this->assertSame(2, $krim->documents()->count(), 'Thumbs.db et le CSV ne sont pas des PAI');
+        $this->assertTrue($krim->documents()->first()->pai_origine, "le document importé est le PAI d'origine");
         $this->assertNull($krim->date_cloture, 'un PAI ne se ferme jamais tout seul');
 
         $aboubek = PaiDossier::where('code_client', 'CLI0236')->firstOrFail();
@@ -220,6 +221,7 @@ class PaiDocumentsTest extends TestCase
             ->assertStatus(422);
 
         $document = $dossier->documents()->firstOrFail();
+        $this->assertFalse($document->pai_origine, "une pièce jointe à la main n'est pas le PAI d'origine");
         $this->delete("/api/pai/{$dossier->id}/documents/{$document->id}", [], $this->jeton($simple))->assertForbidden();
         $this->delete("/api/pai/{$dossier->id}/documents/{$document->id}", [], $this->jeton($gestionnaire))->assertOk();
         $this->assertSame(0, $dossier->documents()->count());

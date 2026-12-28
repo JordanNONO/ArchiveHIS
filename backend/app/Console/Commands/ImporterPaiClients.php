@@ -150,7 +150,7 @@ class ImporterPaiClients extends Command
 
             $joints = 0;
             foreach ($client['fichiers'] as $fichier) {
-                if ($documents->attacher($dossier, $fichier['chemin'], $fichier['nom'], $createur)) {
+                if ($documents->attacher($dossier, $fichier['chemin'], $fichier['nom'], $createur, true)) {
                     $joints++;
                 }
             }

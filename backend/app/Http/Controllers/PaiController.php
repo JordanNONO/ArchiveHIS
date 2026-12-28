@@ -362,6 +362,7 @@ class PaiController extends Controller
             'nom' => $document->nom_original,
             'taille' => $document->taille,
             'extension' => $document->extension(),
+            'pai_origine' => $document->pai_origine,
             'ajoute_le' => $document->created_at?->toIso8601String(),
         ];
     }

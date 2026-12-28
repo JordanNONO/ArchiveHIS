@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import MenuDeroulant from '../components/MenuDeroulant';
 import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { LuLoader, LuPlus, LuAlertTriangle, LuCheck, LuTrash2, LuArchive, LuRotateCcw, LuPencil, LuX, LuDownload, LuRefreshCw, LuLock, LuClipboardList, LuChevronRight, LuFileText, LuUpload, LuExternalLink } from 'react-icons/lu';
+import { LuLoader, LuPlus, LuAlertTriangle, LuCheck, LuTrash2, LuArchive, LuRotateCcw, LuPencil, LuX, LuDownload, LuRefreshCw, LuLock, LuClipboardList, LuChevronRight, LuFileText, LuUpload, LuExternalLink, LuEye } from 'react-icons/lu';
 import Breadcrumbs from '../components/Breadcrumbs';
 import { useConfirm } from '../contexts/ConfirmDialogContext';
 import { getPaiDossier, createPaiObjectif, togglePaiObjectif, deletePaiObjectif, updatePaiObjectif, updatePaiDossier, cloturerPaiDossier, reouvrirPaiDossier, resynchroniserPaiDossier, getDocumentPai, ajouterDocumentPai, supprimerDocumentPai } from '../api/routes/pai';
@@ -408,17 +408,41 @@ function PaiDetail() {
                                     <div className='flex-1 min-w-0'>
                                         <p className='text-sm text-foreground truncate' title={d.nom}>{d.nom}</p>
                                         <p className='text-[11px] text-muted-foreground mt-0.5'>
-                                            {d.extension?.toUpperCase()} · {formaterTaille(d.taille)}
+                                            {d.pai_origine ? "PAI d'origine · " : ''}{d.extension?.toUpperCase()} · {formaterTaille(d.taille)}
                                             {d.ajoute_le ? ` · joint le ${new Date(d.ajoute_le).toLocaleDateString('fr-FR')}` : ''}
                                         </p>
                                     </div>
-                                    <button
-                                        type='button'
-                                        onClick={() => ouvrirDocument(d)}
-                                        className='shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium hover:bg-muted transition-colors'
-                                    >
-                                        <LuExternalLink size={13} /> {['doc', 'docx'].includes(d.extension) ? 'Télécharger' : 'Ouvrir'}
-                                    </button>
+                                    {d.pai_origine && peutGererPai ? (
+                                        <>
+                                            {/* Le PAI d'origine a été repris dans le protocole : « Ouvrir » le
+                                                charge dans l'éditeur pour le continuer, comme « Importer un PAI ».
+                                                Le scan reste consultable à côté, pour relire. */}
+                                            <button
+                                                type='button'
+                                                onClick={() => ouvrirDocument(d)}
+                                                title="Voir le document d'origine"
+                                                aria-label="Voir le document d'origine"
+                                                className='shrink-0 flex items-center justify-center w-8 h-8 rounded-lg border border-border text-muted-foreground hover:bg-muted hover:text-foreground transition-colors'
+                                            >
+                                                <LuEye size={14} />
+                                            </button>
+                                            <button
+                                                type='button'
+                                                onClick={() => navigate(`/pai/${id}/protocole`)}
+                                                className='shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary/90 transition-colors'
+                                            >
+                                                Ouvrir <LuChevronRight size={13} />
+                                            </button>
+                                        </>
+                                    ) : (
+                                        <button
+                                            type='button'
+                                            onClick={() => ouvrirDocument(d)}
+                                            className='shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium hover:bg-muted transition-colors'
+                                        >
+                                            <LuExternalLink size={13} /> {['doc', 'docx'].includes(d.extension) ? 'Télécharger' : 'Ouvrir'}
+                                        </button>
+                                    )}
                                     {peutGererPai && (
                                         <button onClick={() => retirerDocument(d)} title='Retirer ce document' className='shrink-0 text-muted-foreground hover:text-destructive transition-colors'>
                                             <LuTrash2 size={14} />

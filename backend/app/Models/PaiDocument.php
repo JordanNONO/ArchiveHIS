@@ -17,7 +17,12 @@ class PaiDocument extends Model
         'nom_original',
         'taille',
         'empreinte',
+        'pai_origine',
         'ajoute_par_id',
+    ];
+
+    protected $casts = [
+        'pai_origine' => 'boolean',
     ];
 
     public function dossier(): BelongsTo

@@ -19,9 +19,10 @@ class PaiDocumentService
 
     /**
      * Joint le fichier au dossier. Renvoie null si ce même contenu y est déjà
-     * (rien n'est alors écrit), sinon le document créé.
+     * (rien n'est alors écrit), sinon le document créé. $paiOrigine : c'est le
+     * PAI d'origine du bénéficiaire (repris à l'import), pas une pièce annexe.
      */
-    public function attacher(PaiDossier $dossier, string $cheminLocal, string $nomOriginal, ?Utilisateurs $auteur = null): ?PaiDocument
+    public function attacher(PaiDossier $dossier, string $cheminLocal, string $nomOriginal, ?Utilisateurs $auteur = null, bool $paiOrigine = false): ?PaiDocument
     {
         $extension = strtolower(pathinfo($nomOriginal, PATHINFO_EXTENSION));
         if (!in_array($extension, self::EXTENSIONS, true)) {
@@ -57,6 +58,7 @@ class PaiDocumentService
             'nom_original' => $nomOriginal,
             'taille' => filesize($cheminLocal) ?: 0,
             'empreinte' => $empreinte,
+            'pai_origine' => $paiOrigine,
             'ajoute_par_id' => $auteur?->id,
         ]);
     }
