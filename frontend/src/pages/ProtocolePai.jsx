@@ -593,6 +593,18 @@ function ProtocolePai() {
         <div className='flex flex-col w-full gap-5 py-4'>
             <Breadcrumbs where={estNouveau ? 'Nouveau protocole' : `Protocole — ${dossier.titre}`} />
 
+            {p.meta?.importAutomatique && (
+                <div className='flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900'>
+                    <p>
+                        <span className='font-semibold'>Repris automatiquement du PAI d'origine.</span>{' '}
+                        Le texte a été lu à partir du document scanné : relisez-le et corrigez-le avant de vous y fier. Le document d'origine est dans la fiche du dossier.
+                    </p>
+                    <button type='button' onClick={() => majChamp('meta', 'importAutomatique', false)} className='shrink-0 rounded-lg border border-amber-400 bg-white px-3 py-1.5 text-xs font-semibold hover:bg-amber-100 transition-colors'>
+                        J'ai relu
+                    </button>
+                </div>
+            )}
+
             <header className='flex flex-wrap items-center justify-between gap-4'>
                 <div className='flex flex-col gap-1 min-w-0'>
                     <h1 className='text-2xl font-bold text-foreground'>Projet individualisé d'aide et d'accompagnement — {nomAffiche}</h1>
