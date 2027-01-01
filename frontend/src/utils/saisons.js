@@ -84,6 +84,16 @@ export function etatSaison(cle, maintenant = new Date()) {
 }
 
 /**
+ * L'année que fête le Nouvel An : celle qui commence dans la période en cours
+ * (ou dans la prochaine). Le 31 décembre 2026 comme le 1er janvier 2027, c'est
+ * 2027 — « année en cours + 1 » affichait 2028 les 1er et 2 janvier.
+ */
+export function anneeNouvelAn(maintenant = new Date()) {
+  const etat = etatSaison('nouvelan', maintenant);
+  return etat ? etat.fin.getFullYear() : maintenant.getFullYear() + 1;
+}
+
+/**
  * La fête à afficher aujourd'hui, ou null. `forcee` (réglage réservé au
  * Super Administrateur) court-circuite le calendrier pour voir un décor hors
  * de sa période.

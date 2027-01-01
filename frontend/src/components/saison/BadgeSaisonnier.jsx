@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { DECORS } from './decors';
 import { PARTICULES } from './particules';
 import hisLogo from '../../assets/his-badge.png';
+import { anneeNouvelAn } from '../../utils/saisons';
 
 /**
  * Le logo HIS habillé pour une fête — cinq plans empilés dans un carré :
@@ -117,6 +118,8 @@ function BadgeSaisonnier({ cle, taille = '100%', avecLogo = true }) {
   if (!decor) return null;
 
   const plan = { position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' };
+  // Seul le décor du Nouvel An écrit une année ; les autres ignorent l'argument.
+  const annee = anneeNouvelAn();
 
   return (
     <span
@@ -124,7 +127,7 @@ function BadgeSaisonnier({ cle, taille = '100%', avecLogo = true }) {
       aria-hidden='true'
       style={{ position: 'absolute', inset: 0, width: taille, height: taille, pointerEvents: 'none' }}
     >
-      <svg viewBox='0 0 200 200' style={plan} dangerouslySetInnerHTML={{ __html: decor.arriere(new Date().getFullYear() + 1) }} />
+      <svg viewBox='0 0 200 200' style={plan} dangerouslySetInnerHTML={{ __html: decor.arriere(annee) }} />
       <canvas ref={canvasArriereRef} style={plan} />
       {/* Le logo officiel, au centre, à la taille exacte qu'il occupe dans
           le repère 200×200 des décors (56 %, centré). */}
@@ -137,7 +140,7 @@ function BadgeSaisonnier({ cle, taille = '100%', avecLogo = true }) {
         />
       )}
       <canvas ref={canvasAvantRef} style={plan} />
-      <svg viewBox='0 0 200 200' style={plan} dangerouslySetInnerHTML={{ __html: decor.avant(new Date().getFullYear() + 1) }} />
+      <svg viewBox='0 0 200 200' style={plan} dangerouslySetInnerHTML={{ __html: decor.avant(annee) }} />
     </span>
   );
 }
